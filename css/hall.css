@@ -1,0 +1,649 @@
+/* ============================================================
+   名人堂宣传页（BEER HOUSE · 荣耀殿堂）
+   响应式断点：≥1024px 桌面两行（第一行 橘总｜紫祺；第二行 雾都名片通栏含大队标）；<1024px 单列堆叠
+   ============================================================ */
+
+.hall-main {
+    position: relative;
+    z-index: 1;
+    padding: 10px 18px 70px;
+}
+
+/* ---------- 顶部标题区 ---------- */
+.hall-hero {
+    text-align: center;
+    padding: 30px 12px 6px;
+}
+.hall-title {
+    margin: 0;
+    font-size: clamp(2.1rem, 6.5vw, 3.8rem);
+    font-weight: 800;
+    letter-spacing: 6px;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(243, 205, 116, 0.45), 0 6px 22px rgba(0, 0, 0, 0.65);
+}
+.hall-title .gold {
+    color: var(--gold, #f3cd74);
+    text-shadow: 0 0 18px rgba(243, 205, 116, 0.8);
+}
+.hall-sub {
+    margin: 12px 0 20px;
+    letter-spacing: 7px;
+    font-size: clamp(0.8rem, 2vw, 1rem);
+    color: var(--gold, #f3cd74);
+    opacity: 0.92;
+}
+.hall-divider {
+    width: min(420px, 74%);
+    height: 2px;
+    margin: 0 auto;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold, #f3cd74), transparent);
+}
+
+/* ---------- 通用板块标题 ---------- */
+.hall-sec {
+    max-width: 1200px;
+    margin: 52px auto 0;
+}
+.hall-sec-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 18px;
+}
+.hall-sec-title {
+    margin: 0;
+    font-size: 1.28rem;
+    letter-spacing: 2px;
+    color: #fff;
+    white-space: nowrap;
+}
+.hall-sec-title .ico {
+    margin-right: 6px;
+}
+.hall-sec-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(243, 205, 116, 0.55), rgba(243, 205, 116, 0));
+}
+
+/* ---------- 大神展示区（桌面两列：第一行 橘总｜紫祺；第二行 雾都名片通栏含队标） ---------- */
+.hall-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 26px;
+}
+.hall-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 30px 22px 22px;
+    border-radius: 20px;
+    background:
+        radial-gradient(130% 160% at 100% 0%, rgba(155, 108, 248, 0.14), rgba(155, 108, 248, 0) 55%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.32);
+    overflow: hidden;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.hall-card::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, rgba(243, 205, 116, 0.0), transparent);
+    transition: background 0.25s ease;
+}
+.hall-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--gold, #f3cd74);
+    box-shadow: 0 22px 52px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(243, 205, 116, 0.28);
+}
+.hall-card:hover::after {
+    background: linear-gradient(90deg, transparent, var(--gold, #f3cd74), transparent);
+}
+
+/* 左上角角色标签 */
+.hall-tag {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--gold, #f3cd74);
+    background: rgba(243, 205, 116, 0.12);
+    border: 1px solid rgba(243, 205, 116, 0.4);
+    white-space: nowrap;
+}
+/* 哈娜大魔王通栏名片：模糊整图铺底（保证视觉连续），左半文字 + 右半清晰完整竖图 */
+.hall-photo-card {
+    min-height: 470px;
+    padding: 0;
+}
+.hall-photo-card .hall-tag {
+    z-index: 4;
+    background: rgba(8, 11, 20, 0.62);
+}
+/* 模糊底图：同一张照片放大模糊，铺满整卡 */
+.hall-photo-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    filter: blur(18px) brightness(0.5) saturate(1.15);
+    transform: scale(1.08);
+}
+/* 遮罩：左侧压暗保证文字可读，向右逐渐放透明露出模糊底 */
+.hall-photo-mask {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(90deg, rgba(6, 8, 14, 0.92) 0%, rgba(6, 8, 14, 0.68) 46%, rgba(6, 8, 14, 0.22) 70%, rgba(6, 8, 14, 0.04) 100%);
+}
+.hall-photo-body {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+}
+/* 左半栏：资料区 */
+.hall-photo-left {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 96px 34px 36px;
+    box-sizing: border-box;
+}
+.hall-photo-text {
+    max-width: 620px;
+}
+.hall-photo-text .hall-name {
+    margin: 0 0 12px;
+    font-size: 2.2rem;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.75);
+}
+.hall-photo-text .hall-bio {
+    margin: 0 0 22px;
+    font-size: 1.02rem;
+    color: rgba(255, 255, 255, 0.94);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
+}
+/* 右半栏：清晰完整竖图（不裁切，框边空隙透出模糊底，视觉连续） */
+.hall-photo-right {
+    flex: 0 0 40%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 26px 34px 26px 4px;
+    box-sizing: border-box;
+}
+.hall-photo-fg {
+    display: block;
+    /* 任意比例的图都完整显示：不裁切、不变形，剩余空隙透出模糊底 */
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 18px;
+    border: 2px solid rgba(243, 205, 116, 0.42);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+}
+.hall-name {
+    margin: 34px 0 6px;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 1px;
+}
+/* 雾都名片与大队标合并一栏：第二行通栏卡片，左侧资料、右侧大队标 */
+.hall-feature {
+    grid-column: 1 / -1;
+}
+.hall-feat-body {
+    display: flex;
+    align-items: center;
+    gap: 24px 48px;
+    width: 100%;
+}
+.hall-feat-main {
+    flex: 1;
+    min-width: 0;
+}
+.hall-feature .hall-emblem-img {
+    flex: none;
+    width: min(300px, 34%);
+    height: auto;
+    max-height: 250px;
+    object-fit: contain;
+}
+/* 右侧金句签：用于无队标的通栏卡片填充右半侧 */
+.hall-quote {
+    flex: none;
+    width: min(340px, 36%);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 22px 26px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(243, 205, 116, 0.16), rgba(200, 144, 44, 0.05));
+    border: 1px dashed rgba(243, 205, 116, 0.42);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.hall-quote-ico {
+    font-size: 2.8rem;
+    line-height: 1;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+}
+.hall-quote-txt {
+    font-size: 1.18rem;
+    line-height: 1.65;
+    letter-spacing: 1px;
+    font-weight: 700;
+    color: var(--gold, #f3cd74);
+}
+.hall-sig {
+    margin: 0 0 16px;
+    padding-left: 11px;
+    border-left: 3px solid var(--gold, #f3cd74);
+    color: var(--gold, #f3cd74);
+    font-size: 1.02rem;
+    line-height: 1.5;
+}
+.hall-bio {
+    flex: 1;
+    margin: 0 0 20px;
+    color: var(--text-muted, #bcaadb);
+    font-size: 0.93rem;
+    line-height: 1.85;
+}
+.hall-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+}
+
+/* 直播入口按钮 */
+.h-stream {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 12px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #fff;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    transition: transform 0.18s ease, filter 0.18s ease;
+}
+.h-stream:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+}
+.h-stream .pdot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+.h-stream.huya {
+    background: linear-gradient(135deg, #ff9a3c, #ff5a1f);
+}
+.h-stream.bili {
+    background: linear-gradient(135deg, #fb7299, #e8458a);
+}
+.h-stream.douyin {
+    background: linear-gradient(135deg, #161823, #2a2f47);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+.h-stream.douyin .pdot {
+    background: #fe2c55;
+    box-shadow: 0 0 8px rgba(254, 44, 85, 0.9);
+}
+/* 未公开直播：仅文字占位，无点击 */
+.h-stream.off {
+    background: rgba(255, 255, 255, 0.06);
+    color: #9487b6;
+    box-shadow: none;
+    cursor: default;
+}
+.h-stream.off .pdot {
+    background: #6d6190;
+    box-shadow: none;
+}
+
+/* ---------- 小程序 / 周边大卡片 ---------- */
+.hall-block-card {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 24px 26px;
+    border-radius: 20px;
+    background:
+        radial-gradient(120% 180% at 0% 0%, rgba(243, 205, 116, 0.09), rgba(243, 205, 116, 0) 55%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.3);
+}
+.hall-icobox {
+    flex: none;
+    width: 88px;
+    height: 88px;
+    border-radius: 20px;
+    display: grid;
+    place-items: center;
+    font-size: 2.4rem;
+    color: #fff;
+    background: linear-gradient(135deg, #4f9dff, #8a5cff);
+    box-shadow: 0 10px 24px rgba(79, 157, 255, 0.35);
+}
+.hall-icobox.gold {
+    background: linear-gradient(135deg, #f3cd74, #c8902c);
+    box-shadow: 0 10px 24px rgba(243, 205, 116, 0.3);
+}
+/* 公众号头像：圆形展示，区别于方形的小程序图标 */
+.hall-icobox.app-icon.gzh-icon {
+    border-radius: 50%;
+    box-shadow: 0 10px 24px rgba(243, 205, 116, 0.28);
+}
+/* 无头像图时的文字图标 */
+.hall-icobox.gzh-text {
+    background: linear-gradient(135deg, #f3cd74, #c8902c);
+    font-weight: 700;
+    font-family: "STKaiti", "KaiTi", serif;
+}
+/* 同一板块内多张卡片时增加间距 */
+.hall-sec .hall-block-card + .hall-block-card {
+    margin-top: 18px;
+}
+.hall-icobox .tiny {
+    font-size: 11px;
+    line-height: 1.3;
+    text-align: center;
+    font-weight: 600;
+}
+/* 小程序真实图标图片 */
+.hall-icobox.app-icon {
+    display: block;
+    width: 88px;
+    height: 88px;
+    object-fit: cover;
+    border-radius: 20px;
+    box-shadow: 0 10px 24px rgba(79, 157, 255, 0.35);
+}
+.hall-meta {
+    flex: 1;
+    min-width: 0;
+}
+.hall-meta h3 {
+    margin: 0 0 8px;
+    font-size: 1.5rem;
+    color: #fff;
+    letter-spacing: 1px;
+}
+.hall-meta h3 .sub-name {
+    margin-left: 10px;
+    font-size: 0.85rem;
+    color: var(--text-muted, #bcaadb);
+    letter-spacing: 1px;
+    font-weight: 400;
+}
+.hall-meta p {
+    margin: 0;
+    color: var(--text-muted, #bcaadb);
+    font-size: 0.95rem;
+    line-height: 1.9;
+    max-width: 900px;
+}
+.hall-tagline {
+    flex: none;
+    max-width: 320px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--gold, #f3cd74);
+    background: rgba(243, 205, 116, 0.12);
+    border: 1px dashed rgba(243, 205, 116, 0.5);
+}
+
+/* 周边板块使用纵向堆叠排版 */
+.hall-block-card.stack {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+}
+.hall-block-card.stack .hall-meta,
+.hall-block-card.stack .hall-tagline {
+    max-width: none;
+    width: 100%;
+}
+.hall-block-card.stack .hall-meta h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* 周边图片 */
+.photo-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+.photo-box {
+    border-radius: 14px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.photo-box img {
+    display: block;
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    object-position: center;
+}
+.photo-cap {
+    padding: 8px 4px 6px;
+    text-align: center;
+    font-size: 12.5px;
+    letter-spacing: 2px;
+    color: var(--text-muted, #bcaadb);
+    background: rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- 底部 ---------- */
+.hall-footer-note {
+    max-width: 1200px;
+    margin: 54px auto 0;
+    padding: 18px 22px;
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--text-muted, #bcaadb);
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* ---------- 移动端：<1024px 单列堆叠 ---------- */
+@media (max-width: 1023px) {
+    .hall-grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+    .hall-card {
+        width: 100%;
+    }
+    .hall-feat-body {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+    }
+    .hall-feature .hall-emblem-img {
+        align-self: center;
+        width: min(220px, 72%);
+    }
+    .hall-quote {
+        width: 100%;
+        justify-content: center;
+    }
+    .hall-photo-card {
+        min-height: 0;
+    }
+    .hall-photo-mask {
+        background: linear-gradient(180deg, rgba(6, 8, 14, 0.9) 0%, rgba(6, 8, 14, 0.58) 55%, rgba(6, 8, 14, 0.34) 100%);
+    }
+    .hall-photo-body {
+        flex-direction: column;
+    }
+    .hall-photo-left {
+        align-items: flex-start;
+        padding: 96px 20px 10px;
+    }
+    .hall-photo-right {
+        flex: none;
+        align-self: center;
+        width: 100%;
+        padding: 2px 16px 22px;
+    }
+    .hall-photo-fg {
+        display: block;
+        width: 88%;
+        max-width: 300px;
+        height: auto;
+        margin: 0 auto;
+        object-fit: contain;
+    }
+    .hall-photo-text .hall-name {
+        font-size: 1.7rem;
+    }
+    .hall-block-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .hall-tagline {
+        max-width: none;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .hall-icobox {
+        width: 76px;
+        height: 76px;
+    }
+    .hall-icobox.app-icon {
+        width: 76px;
+        height: 76px;
+    }
+    /* 周边样品图：手机端改为单列 + 完整显示（不再按 300px 高度裁切，避免看不全） */
+    .photo-row {
+        grid-template-columns: 1fr;
+    }
+    .photo-box img {
+        height: auto;
+        max-height: none;
+        object-fit: contain;
+        background: rgba(0, 0, 0, 0.22);
+    }
+}
+
+/* 更小屏（<480px）压缩间距 */
+@media (max-width: 479px) {
+    .hall-main {
+        padding: 6px 16px 60px;
+    }
+    .hall-grid {
+        gap: 18px;
+    }
+    .photo-row {
+        gap: 14px;
+    }
+    .hall-block-card {
+        padding: 18px 16px;
+    }
+}
+
+/* ============================================================
+   名人堂：申请 / 管理面板（2026-09-16）
+   ============================================================ */
+.hall-hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+
+/* 卡片上的管理小按钮 */
+.hall-admin-tools {
+    display: inline-flex;
+    gap: 6px;
+    margin-left: 10px;
+    vertical-align: middle;
+}
+.hall-mini-btn {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.hall-mini-btn:hover { color: var(--gold); border-color: var(--gold-dim); }
+.hall-mini-btn.danger:hover { color: var(--red); border-color: var(--red); }
+
+/* 公众号无头像时的文字占位图标 */
+.hall-ico-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    background: rgba(243, 205, 116, 0.1);
+}
+
+/* ---- 管理面板 ---- */
+.tg-modal-wide { width: min(680px, 94vw); }
+.adm-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 4px 0 12px;
+}
+.adm-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: rgba(0, 0, 0, 0.16);
+}
+.adm-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.adm-head b { font-size: 1rem; color: var(--gold); }
+.adm-sub { font-size: 12.5px; color: var(--text-muted); }
+.adm-line { margin: 5px 0 0; font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+.adm-ava { margin-top: 8px; max-width: 72px; max-height: 72px; border-radius: 8px; border: 1px solid var(--border); }
+.adm-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }

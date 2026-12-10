@@ -1,0 +1,369 @@
+/* ============================================================
+   首页 · 炉石传说世界冠军赛战况模块
+   只保留「完整对阵图 + 直播间 / 详情入口」，具体对阵跳转原站
+   对阵图为横向晋级树（M 场次号 · 胜者/败者槽位 · 出线卡），
+   手机端整板横向滑动查看
+   ============================================================ */
+
+/* ---------- 顶部信息条 ---------- */
+.wd-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 14px;
+}
+.wd-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+.wd-badge {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: rgba(155, 108, 248, 0.1);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 12px;
+    white-space: nowrap;
+}
+.wd-badge b { color: var(--gold); font-weight: 700; }
+.wd-badge.live { color: #ff9a9a; border-color: rgba(227, 107, 107, 0.5); background: rgba(227, 107, 107, 0.12); }
+.wd-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.wd-link {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--gold);
+    text-decoration: none;
+    border: 1px solid rgba(243, 205, 116, 0.45);
+    background: rgba(243, 205, 116, 0.08);
+    border-radius: 999px;
+    padding: 5px 14px;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+.wd-link:hover { background: rgba(243, 205, 116, 0.2); box-shadow: 0 0 0 3px rgba(243, 205, 116, 0.1); }
+.wd-link.ghost {
+    color: var(--text-muted);
+    border-color: var(--border);
+    background: var(--card);
+}
+.wd-link.ghost:hover { color: var(--gold); border-color: var(--gold-dim); box-shadow: none; }
+
+/* ---------- 对阵图整体（仿驴滚滚杯赛程图） ---------- */
+.wb-head { text-align: center; padding: 2px 0 12px; }
+.wb-title {
+    font-size: clamp(1.25rem, 4vw, 1.9rem);
+    color: var(--gold);
+    letter-spacing: 1px;
+}
+.wb-sub { color: var(--text-muted); font-size: 0.82rem; margin-top: 2px; }
+.wb-sub b { color: var(--text); font-weight: 600; }
+.wb-by { margin-top: 6px; font-size: 0.78rem; color: var(--text-muted); opacity: 0.9; }
+.wb-by b { color: var(--gold); font-weight: 700; }
+
+.wb-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+}
+.wb-board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(470px, 1fr));
+    gap: 16px;
+    /* 保证手机端每组内部不挤压：整板最小宽度，外层横向滑动 */
+    min-width: 980px;
+}
+
+/* ---------- 小组卡 ---------- */
+.wb-group {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: rgba(38, 24, 83, 0.5);
+    padding: 12px 14px 12px;
+}
+.wb-ghead { font-size: 13.5px; color: var(--gold); font-weight: 700; }
+.wb-ghead small { color: var(--text-muted); font-weight: 400; font-size: 11.5px; margin-left: 8px; }
+
+.wb-line { margin-top: 12px; }
+.wb-ltag {
+    display: inline-block;
+    font-size: 11.5px;
+    color: #b9a7ff;
+    border-bottom: 1px solid rgba(155, 108, 248, 0.55);
+    padding: 0 2px 2px;
+    margin-bottom: 8px;
+}
+.wb-cols {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.wb-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    gap: 10px;
+}
+.wb-gfoot {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    opacity: 0.85;
+}
+
+/* ---------- 场次卡 ---------- */
+.wb-m {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(47, 32, 105, 0.55);
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: all 0.18s;
+}
+.wb-m:hover {
+    border-color: var(--gold-dim);
+    background: var(--card-hover);
+}
+.wb-mno {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+.wb-mtime { color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.wb-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+}
+.wb-row .nm {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.wb-row .sc { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wb-row.win { color: var(--gold); font-weight: 700; }
+.wb-row.lose { color: var(--text-muted); }
+.wb-row.tbd .nm { color: var(--text-muted); font-size: 12px; }
+.wb-pill {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 10.5px;
+    border-radius: 999px;
+    padding: 1px 8px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    background: rgba(155, 108, 248, 0.1);
+}
+.wb-pill.live {
+    color: #ff9a9a;
+    border-color: rgba(227, 107, 107, 0.5);
+    background: rgba(227, 107, 107, 0.12);
+}
+.wb-pill.final { opacity: 0.75; }
+
+/* ---------- 出线 / 冠军卡 ---------- */
+.wb-out {
+    border: 1px solid rgba(243, 205, 116, 0.55);
+    background: linear-gradient(135deg, rgba(243, 205, 116, 0.12), rgba(155, 108, 248, 0.08));
+    border-radius: 10px;
+    padding: 12px 10px;
+    text-align: center;
+}
+.wb-out .t { font-size: 11.5px; color: var(--gold); font-weight: 700; letter-spacing: 1px; }
+.wb-out .nm { font-size: 14px; font-weight: 700; margin-top: 4px; color: var(--text); }
+.wb-out .nm.tbd { color: var(--text-muted); }
+.wb-out .d { font-size: 10.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.6; }
+.wb-out.champ { padding: 18px 10px; }
+.wb-out.champ .nm { font-size: 1.2rem; color: var(--gold); }
+
+/* ---------- 8 强淘汰赛 ---------- */
+.wb-playoff {
+    border-top: 1px dashed var(--border);
+    padding-top: 14px;
+}
+.wb-ptitle { font-size: 13.5px; color: var(--gold); font-weight: 700; margin-bottom: 10px; }
+.wb-playoff .wb-cols { align-items: stretch; }
+.wb-playoff .wb-col { justify-content: space-around; }
+
+/* ---------- 落款水印 ---------- */
+.wb-mark {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    opacity: 0.75;
+}
+.wb-mark b { color: var(--gold); }
+
+/* ---------- 首页入口卡（完整对阵图在 world.html） ---------- */
+.wd-home {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+    padding: 4px 2px 2px;
+}
+.wd-home-txt {
+    flex: 1 1 280px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.wd-home-txt b { font-size: 1.08rem; color: var(--gold); }
+.wd-home-txt span { font-size: 0.9rem; color: var(--text-muted); line-height: 1.8; }
+.wd-home-txt b { color: var(--gold); }
+.wd-home-stat { font-size: 12.5px !important; opacity: 0.9; }
+.wd-home-acts {
+    flex: 0 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.wd-btn {
+    display: inline-block;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--gold);
+    border: 1px solid rgba(243, 205, 116, 0.45);
+    background: rgba(243, 205, 116, 0.08);
+    border-radius: 999px;
+    padding: 9px 18px;
+    white-space: nowrap;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+}
+.wd-btn:hover { background: rgba(243, 205, 116, 0.2); box-shadow: 0 0 0 3px rgba(243, 205, 116, 0.1); }
+.wd-btn.primary {
+    color: #2a1a05;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    border-color: var(--gold);
+}
+.wd-btn.primary:hover { filter: brightness(1.06); }
+.wd-btn.ghost {
+    color: var(--text-muted);
+    border-color: var(--border);
+    background: var(--card);
+}
+.wd-btn.ghost:hover { color: var(--gold); border-color: var(--gold-dim); box-shadow: none; }
+
+@media (max-width: 560px) {
+    .wd-home { gap: 12px; }
+    .wd-home-acts { flex: 1 1 100%; flex-direction: column; gap: 8px; }
+    .wd-btn { width: 100%; text-align: center; padding: 11px 16px; }
+}
+
+.wd-err {
+    color: var(--text-muted);
+    font-size: 13px;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+}
+
+/* ---------- 首页：卡组形态数据统计（紧凑小面板） ---------- */
+.panel.wd-stat { padding: 14px 16px 12px; margin-top: 10px; }
+.ds-head {
+    display: flex;
+    align-items: center;
+    gap: 8px 14px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+.ds-head b { font-size: 0.94rem; color: var(--gold); }
+.ds-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.ds-badges .wd-badge { font-size: 11px; padding: 2px 9px; }
+.ds-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 6px 26px;
+}
+.ds-col { min-width: 0; }
+/* 表头与数据行共用同一套网格列模板，保证各列严格对齐 */
+.ds-t, .ds-row {
+    display: grid;
+    grid-template-columns: 62px minmax(18px, 1fr) 22px 22px 22px 44px 38px;
+    gap: 6px;
+    align-items: center;
+}
+.ds-t { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+.ds-t .ds-nm { color: var(--text-muted); letter-spacing: 1px; }
+.ds-th { text-align: right; opacity: 0.75; }
+.ds-row { padding: 1.5px 0; font-size: 11.5px; }
+.ds-nm {
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ds-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+}
+.ds-bar i { display: block; height: 100%; border-radius: 3px; }
+.ds-bar i.h { background: linear-gradient(90deg, #9b6cf8, #6f4bd8); }
+.ds-bar i.d { background: linear-gradient(90deg, var(--gold), var(--gold-dim)); }
+.ds-c {
+    text-align: right;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.ds-r {
+    text-align: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.ds-r.up { color: var(--green); }
+.ds-r.down { color: #f28b8b; }
+.ds-b {
+    text-align: right;
+    color: var(--text-muted);
+    opacity: 0.85;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.ds-note {
+    margin: 10px 0 0;
+    font-size: 11px;
+    color: var(--text-muted);
+    opacity: 0.85;
+    line-height: 1.6;
+}
+@media (max-width: 560px) {
+    .ds-t, .ds-row {
+        grid-template-columns: 56px minmax(14px, 1fr) 20px 20px 20px 40px 34px;
+        gap: 5px;
+    }
+    .ds-row { font-size: 11px; }
+}
+
+@media (max-width: 520px) {
+    .wb-cols { gap: 10px; }
+    .wb-row { font-size: 12.5px; }
+}

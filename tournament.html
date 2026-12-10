@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="炉石传说民间赛事平台 —— 从赛事列表报名任意比赛、查看对阵、上报比赛数据">
+<title>赛事详情 · 炉石卡牌站</title>
+<link rel="stylesheet" href="css/style.css?v=20260911a">
+<link rel="stylesheet" href="css/tournament.css?v=20261010b">
+<link rel="stylesheet" href="css/wx.css">
+<link rel="stylesheet" href="css/deck.css?v=20261005b">
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div id="bg" aria-hidden="true"></div>
+
+<!-- ======== 导航 ======== -->
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a class="active" href="tournaments.html">赛事中心</a></li>
+        <li><a href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a href="hall.html">名人堂</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main id="main">
+
+    <!-- ======== 赛事主视觉 ======== -->
+    <section id="event-hero">
+        <div class="container">
+            <p class="tg-back"><a href="tournaments.html">← 全部赛事</a></p>
+            <p class="tg-kicker" id="ev-kicker">CHANGE · CUP</p>
+            <h1 class="tg-title" id="ev-name">赛事</h1>
+            <p class="tg-sub" id="ev-subtitle"></p>
+            <div class="tg-vs" id="ev-vs"></div>
+            <div class="tg-hero-meta" id="ev-meta"></div>
+            <!-- 未登录时由 js/tournament.js 填充：说明「掉登录≠没报名」并给出微信/账号登录入口 -->
+            <div id="login-tip" hidden></div>
+            <div class="tg-actions" id="ev-actions"></div>
+        </div>
+    </section>
+
+    <!-- ======== 主办方联系方式（赛事配置了联系方式时自动置顶显示，群满 200 人无法扫码进群时用） ======== -->
+    <section class="section contact-sec" id="contact-area" hidden>
+        <div class="container">
+            <div id="contact-banner"></div>
+        </div>
+    </section>
+
+    <!-- ======== 抽奖预热横幅（主办方开启抽奖后置顶显示：开奖倒计时 + 抽取我的抽签号） ======== -->
+    <section class="section group-sec" id="lottery-promo-area" hidden>
+        <div class="container">
+            <div id="lottery-promo-banner"></div>
+        </div>
+    </section>
+
+    <!-- ======== 加入交流群（醒目横幅：赛事配置了交流群/群二维码时自动显示） ======== -->
+    <section class="section group-sec" id="group-area" hidden>
+        <div class="container">
+            <div id="group-banner"></div>
+        </div>
+    </section>
+
+    <!-- ======== 赛事解说（配置了解说战网 ID 时自动显示，支持一键复制） ======== -->
+    <section class="section" id="casters-area" hidden>
+        <div class="container" id="casters-box"></div>
+    </section>
+
+    <!-- ======== 公告 ======== -->
+    <section class="section" id="notice-area">
+        <div class="container" id="notice-box"></div>
+    </section>
+
+    <!-- ======== 直播 / 转播（有已审核直播间时自动显示） ======== -->
+    <section class="section" id="streams-area" hidden>
+        <div class="container">
+            <p class="sec-label">LIVE</p>
+            <h2 class="sec-title">直播 · 转播</h2>
+            <div class="panel" id="streams-box"></div>
+        </div>
+    </section>
+
+    <!-- ======== 赛事宣传 / 媒体报道（赛事配置了宣传链接时自动显示） ======== -->
+    <section class="section" id="promos-area" hidden>
+        <div class="container">
+            <p class="sec-label">MEDIA</p>
+            <h2 class="sec-title">赛事宣传 · 报道</h2>
+            <div class="panel" id="promos-box"></div>
+        </div>
+    </section>
+
+    <!-- ======== 赛程时间表（按天按组，预估场次时间） ======== -->
+    <section class="section" id="schedule-area" hidden>
+        <div class="container">
+            <div class="sec-head sc-head">
+                <h2 class="sec-title">今日赛程时间表</h2>
+                <select class="tg-input" id="sc-group" style="width:auto" aria-label="选择要查看的赛程分组"></select>
+                <button type="button" class="vs-export" id="btn-export-schedule">📸 导出时间表（PNG）</button>
+                <span class="sec-head-sub" id="sc-note"></span>
+            </div>
+            <div class="panel" id="schedule-panel"></div>
+        </div>
+    </section>
+
+    <!-- ======== 登录 / 注册 / 报名 ======== -->
+    <section class="section" id="join-area">
+        <div class="container" id="join-box"></div>
+    </section>
+
+    <!-- ======== 我的比赛 / 上报 ======== -->
+    <section class="section" id="my-area">
+        <div class="container" id="my-box"></div>
+    </section>
+
+    <!-- ======== 赛程对阵（完整对阵表独立成页，避免撑乱主页） ======== -->
+    <section class="section" id="bracket-entry">
+        <div class="container">
+            <p class="sec-label">SCHEDULE</p>
+            <h2 class="sec-title">赛程对阵</h2>
+            <div class="panel br-entry">
+                <div class="br-entry-text">
+                    <p>完整对阵表（单败 / 双败赛程图）独立放在<b>「赛程对阵」页</b>：无论 32 人还是 256 人的大场面，都能整页横向查看，不会撑乱本页。</p>
+                    <p class="tg-hint">想只盯自己该打谁并直接上报比分，用「对战大屏模式」最顺手；本页下方会列出全部参赛选手名单。</p>
+                </div>
+                <div class="br-entry-actions">
+                    <a class="admin-btn primary" data-event-href="bracket" href="bracket.html">📋 查看完整赛程对阵</a>
+                    <a class="admin-btn ghost" data-event-href="battle" href="battle.html">🎯 对战大屏模式（我 vs 对手）</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======== 赛果总结（开赛后自动展示） ======== -->
+    <section class="section" id="summary-area" hidden>
+        <div class="container">
+            <p class="sec-label">SUMMARY</p>
+            <h2 class="sec-title">赛果总结</h2>
+            <div id="summary-box"></div>
+        </div>
+    </section>
+
+    <!-- ======== 抽奖（主办方开启后展示） ======== -->
+    <section class="section" id="lottery-area" hidden>
+        <div class="container">
+            <p class="sec-label">LOTTERY</p>
+            <h2 class="sec-title" id="lottery-title">抽奖</h2>
+            <div id="lottery-box"></div>
+        </div>
+    </section>
+
+    <!-- ======== 冠军竞猜（主办方开启后展示） ======== -->
+    <section class="section" id="guess-area" hidden>
+        <div class="container">
+            <p class="sec-label">PREDICTION</p>
+            <h2 class="sec-title" id="guess-title">冠军竞猜</h2>
+            <div id="guess-box"></div>
+        </div>
+    </section>
+
+    <!-- ======== 八强交牌表（公示） ======== -->
+    <!-- 提交在「我的比赛 / 我的对战」区顶部的「提交牌表」弹窗里完成；这里只展示解锁后的已公示牌表 -->
+    <section class="section" id="decks-area" hidden>
+        <div class="container">
+            <p class="sec-label">DECKLISTS</p>
+            <h2 class="sec-title" id="decks-title">交牌表</h2>
+            <div id="decks-box"></div>
+        </div>
+    </section>
+
+    <!-- ======== 参赛选手 ======== -->
+    <!-- 选手介绍（选手卡）：按赛事开关（后台 → 赛事设置 → 启用「选手卡」）；
+         选手自助提交照片 / 炉石年龄 / 最好比赛成绩 / 比赛宣言，主办方审核通过后展示。
+         未开启时不显示（后端不下发数据，这里自动隐藏） -->
+    <section class="section" id="cards-area" hidden>
+        <div class="container">
+            <h2 class="sec-title">选手介绍</h2>
+            <div id="cards-box"></div>
+        </div>
+    </section>
+
+    <section class="section" id="players-area">
+        <div class="container">
+            <p class="sec-label">PLAYERS</p>
+            <h2 class="sec-title">参赛选手</h2>
+            <div id="players-box"></div>
+        </div>
+    </section>
+
+    <!-- ======== 奖池 / 赏金榜 ======== -->
+    <section class="section" id="pool-area" hidden>
+        <div class="container">
+            <p class="sec-label">PRIZE POOL</p>
+            <h2 class="sec-title">奖池 · 赏金榜</h2>
+            <div id="pool-box"></div>
+        </div>
+    </section>
+
+    <!-- ======== 赞助支持 ======== -->
+    <section class="section" id="sponsor-area" hidden>
+        <div class="container">
+            <p class="sec-label">SPONSOR</p>
+            <h2 class="sec-title">赞助支持</h2>
+            <div id="sponsor-box"></div>
+        </div>
+    </section>
+
+    <!-- ======== 赛事手册 ======== -->
+    <section class="section" id="manual-area">
+        <div class="container">
+            <p class="sec-label">MANUAL</p>
+            <h2 class="sec-title">赛事手册</h2>
+            <div class="tg-manual panel" id="manual-box"></div>
+        </div>
+    </section>
+
+    <!-- ======== 宣传海报 / 交流群二维码（按赛事可选展示） ======== -->
+    <section class="section" id="poster-area" hidden>
+        <div class="container">
+            <p class="sec-label" id="poster-label">POSTER</p>
+            <h2 class="sec-title" id="poster-title">赛事宣传</h2>
+            <div class="ev-poster">
+                <img loading="lazy" id="poster-img" alt="赛事宣传海报（点击可查看大图）" onclick="window.open(this.src,'_blank')" title="点击查看大图">
+                <p class="ev-poster-note" id="poster-note" hidden></p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ======== 页脚 ======== -->
+<footer id="footer">
+    <p>炉石民间赛事平台 · 注册账号 → 报名（填战网 ID）→ 系统抽签对阵 → 双方分别上报 → 核对一致通过 / 不一致进入主办方仲裁</p>
+    <p style="margin-top:6px"><a href="tournaments.html">赛事中心</a> · 报名号重复？<a href="merge.html">账号合并</a> · 返回 <a href="index.html">炉石卡牌站首页</a> · <a href="tournament-admin.html">主办方后台</a></p>
+</footer>
+
+<!-- ======== 职业 Ban 弹窗 ======== -->
+<div class="tg-modal" id="ban-modal" hidden>
+    <div class="tg-modal-mask" data-close="ban-modal"></div>
+    <div class="tg-modal-panel">
+        <button type="button" class="tg-modal-x" data-close="ban-modal">✕</button>
+        <h3>🔨 职业 Ban</h3>
+        <p class="tg-modal-sub" id="ban-vs"></p>
+        <p class="tg-hint" id="ban-tip"></p>
+        <div class="tg-ban-grid" id="ban-grid"></div>
+        <p class="tg-msg" id="ban-picked"></p>
+        <div class="tg-modal-foot">
+            <button type="button" class="admin-btn ghost" data-close="ban-modal">取消</button>
+            <button type="button" class="admin-btn primary" id="ban-submit">确认提交 Ban</button>
+        </div>
+        <p class="tg-msg" id="ban-msg"></p>
+    </div>
+</div>
+
+<!-- ======== 八强交牌表弹窗（点对阵区「提交牌表」打开） ======== -->
+<div class="tg-modal" id="deck-modal" hidden>
+    <div class="tg-modal-mask" data-close="deck-modal"></div>
+    <div class="tg-modal-panel">
+        <button type="button" class="tg-modal-x" data-close="deck-modal">✕</button>
+        <h3>📋 交牌表</h3>
+        <p class="tg-modal-sub">提交你的职业与卡组截图；双方都提交后即可互相查看，并禁用对方 1 个职业。</p>
+        <div id="deck-modal-box"></div>
+        <div class="tg-modal-foot">
+            <button type="button" class="admin-btn ghost" data-close="deck-modal">关闭</button>
+        </div>
+    </div>
+</div>
+
+<!-- ======== 上报战绩弹窗 ======== -->
+<div class="tg-modal" id="report-modal" hidden>
+    <div class="tg-modal-mask" data-close="report-modal"></div>
+    <div class="tg-modal-panel">
+        <button type="button" class="tg-modal-x" data-close="report-modal">✕</button>
+        <h3>上传比赛数据</h3>
+        <p class="tg-modal-sub" id="report-vs"></p>
+
+        <div class="tg-field">
+            <label for="rpt-score">比赛结果（我方胜场 : 对方胜场）</label>
+            <select id="rpt-score" class="tg-input"></select>
+        </div>
+
+        <div class="tg-field">
+            <label for="rpt-note">备注（选填）</label>
+            <textarea id="rpt-note" class="tg-input" rows="3" maxlength="300" placeholder="可补充如：是否使用指定卡组、断线重连情况等"></textarea>
+        </div>
+
+        <div class="tg-modal-foot">
+            <button type="button" class="admin-btn ghost" data-close="report-modal">取消</button>
+            <button type="button" class="admin-btn primary" id="rpt-submit">提交上报</button>
+        </div>
+        <p class="tg-msg" id="report-msg"></p>
+    </div>
+</div>
+
+<!-- ======== 赞助弹窗 ======== -->
+<div class="tg-modal" id="sponsor-modal" hidden>
+    <div class="tg-modal-mask" data-close="sponsor-modal"></div>
+    <div class="tg-modal-panel">
+        <button type="button" class="tg-modal-x" data-close="sponsor-modal">✕</button>
+        <h3>❤ 赞助支持</h3>
+        <p class="tg-modal-sub" id="sp-hint"></p>
+
+        <div class="tg-field">
+            <label>收款人（扫码转账给谁）</label>
+            <select class="tg-input" id="sp-rcpt"></select>
+        </div>
+
+        <div class="tg-tabs" id="sp-method-tabs">
+            <button type="button" class="tg-tab on" data-method="wx">微信扫码</button>
+            <button type="button" class="tg-tab" data-method="ali">支付宝扫码</button>
+        </div>
+        <div class="tg-qr-box" id="sp-qr-box">
+            <div class="dim" style="font-size:12px">请选择收款人与支付方式</div>
+        </div>
+
+        <div class="tg-field" style="margin-top:12px">
+            <label>金额（元）<b>*</b></label>
+            <input class="tg-input" id="sp-amount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="支持自定义金额，感谢支持！">
+        </div>
+
+        <div class="tg-field">
+            <label>留言（显示在赞助墙上，选填）</label>
+            <textarea class="tg-input" id="sp-note" rows="2" maxlength="200" placeholder="例如：祝长歌杯越办越好！"></textarea>
+        </div>
+
+        <div class="tg-field">
+            <label>给主办方的悄悄话（仅主办方可见，选填）</label>
+            <textarea class="tg-input" id="sp-secret" rows="2" maxlength="400" placeholder="对主办方想说的话、赞助意向等，不会展示在赞助墙"></textarea>
+        </div>
+
+        <label class="tg-hint" style="display:flex;gap:8px;align-items:center;margin:4px 0 10px">
+            <input type="checkbox" id="sp-anon"> 匿名赞助（赞助墙上不显示我的昵称）
+        </label>
+
+        <div class="tg-modal-foot">
+            <button type="button" class="admin-btn ghost" data-close="sponsor-modal">取消</button>
+            <button type="button" class="admin-btn primary" id="sp-submit">提交赞助登记</button>
+        </div>
+        <p class="tg-msg" id="sp-msg"></p>
+    </div>
+</div>
+
+<!-- ======== 败者提现登记弹窗 ======== -->
+<div class="tg-modal" id="payout-modal" hidden>
+    <div class="tg-modal-mask" data-close="payout-modal"></div>
+    <div class="tg-modal-panel">
+        <button type="button" class="tg-modal-x" data-close="payout-modal">✕</button>
+        <h3>💰 提现登记</h3>
+        <p class="tg-modal-sub" id="po-hint"></p>
+        <div class="tg-field">
+            <label>收款方式</label>
+            <select class="tg-input" id="po-method">
+                <option value="wx">微信收款</option>
+                <option value="ali">支付宝收款</option>
+                <option value="other">其他方式</option>
+            </select>
+        </div>
+        <div class="tg-field">
+            <label>收款账号 / 收款说明</label>
+            <input class="tg-input" id="po-account" maxlength="100" placeholder="如微信号 / 支付宝账号 / 其他收款说明">
+        </div>
+        <div class="tg-field">
+            <label>收款码图片（选填，可拍照上传）</label>
+            <div class="gift-prev" id="po-prev"><span class="pill dim">未上传</span></div>
+            <input type="file" id="po-img-input" accept="image/png,image/jpeg,image/webp" hidden>
+            <div class="admin-actions" style="margin:0">
+                <button type="button" class="admin-btn" id="po-img-pick">选择图片</button>
+                <button type="button" class="admin-btn danger" id="po-img-clear" hidden>移除图片</button>
+            </div>
+        </div>
+        <div class="tg-field">
+            <label>备注（选填）</label>
+            <textarea class="tg-input" id="po-note" rows="2" maxlength="200" placeholder="如：请打款到这个微信号"></textarea>
+        </div>
+        <div class="tg-modal-foot">
+            <button type="button" class="admin-btn ghost" data-close="payout-modal">取消</button>
+            <button type="button" class="admin-btn primary" id="po-submit">提交提现登记</button>
+        </div>
+        <p class="tg-msg" id="po-msg"></p>
+    </div>
+</div>
+
+<!-- ======== 报名成功 · 加入交流群弹窗 ======== -->
+<div class="tg-modal" id="group-modal" hidden>
+    <div class="tg-modal-mask" data-close="group-modal"></div>
+    <div class="tg-modal-panel">
+        <button type="button" class="tg-modal-x" data-close="group-modal">✕</button>
+        <h3 id="group-modal-title">🎉 报名成功</h3>
+        <p class="tg-modal-sub" id="group-modal-sub"></p>
+        <div id="group-modal-body"></div>
+        <div class="tg-modal-foot">
+            <button type="button" class="admin-btn primary" data-close="group-modal">好的，已看到群信息</button>
+        </div>
+    </div>
+</div>
+
+<!-- ======== 转播申请弹窗 ======== -->
+<div class="tg-modal" id="stream-modal" hidden>
+    <div class="tg-modal-mask" data-close="stream-modal"></div>
+    <div class="tg-modal-panel">
+        <button type="button" class="tg-modal-x" data-close="stream-modal">✕</button>
+        <h3>📺 我想转播 / 直播</h3>
+        <p class="tg-modal-sub">填写你的直播间信息，提交后待主办方审核，通过后会展示在赛事页。</p>
+
+        <div class="tg-field">
+            <label for="stm-name">直播间 / 主页名称 <b>*</b></label>
+            <input class="tg-input" id="stm-name" maxlength="30" placeholder="例如：一曲长歌">
+        </div>
+
+        <div class="tg-field">
+            <label for="stm-desc">描述（选填，展示在直播间名下方）</label>
+            <input class="tg-input" id="stm-desc" maxlength="120" placeholder="例如：本次赛事将全程在直播间进行直播">
+        </div>
+
+        <div class="tg-field">
+            <label for="stm-platform">直播平台</label>
+            <select class="tg-input" id="stm-platform">
+                <option value="bilibili">B站直播</option>
+                <option value="douyin">抖音直播</option>
+                <option value="huya">虎牙直播</option>
+                <option value="douyu">斗鱼直播</option>
+                <option value="other">其他平台</option>
+            </select>
+        </div>
+
+        <div class="tg-field">
+            <label for="stm-url">直播间链接 <b>*</b></label>
+            <input class="tg-input" id="stm-url" type="url" maxlength="300" placeholder="https://live.bilibili.com/xxxxx">
+        </div>
+
+        <div class="tg-modal-foot">
+            <button type="button" class="admin-btn ghost" data-close="stream-modal">取消</button>
+            <button type="button" class="admin-btn primary" id="stm-submit">提交申请</button>
+        </div>
+        <p class="tg-msg" id="stm-msg"></p>
+    </div>
+</div>
+
+<!-- ======== 轻提示 ======== -->
+<div class="tg-toast" id="toast" hidden></div>
+
+<script src="js/html2canvas.min.js"></script>
+<script src="js/wx.js?v=20260910k"></script>
+<script src="js/tournament.js?v=20261129a"></script>
+<script src="js/main.js?v=20260911a"></script>
+<script>
+    /* 「赛程对阵 / 对战大屏」入口带上当前赛事标识 */
+    (function () {
+        var m = location.search.match(/[?&]e=([^&]+)/);
+        var q = m ? '?e=' + encodeURIComponent(decodeURIComponent(m[1])) : '';
+        document.querySelectorAll('a[data-event-href]').forEach(function (a) {
+            a.href = a.getAttribute('data-event-href') + '.html' + q;
+        });
+    })();
+</script>
+<script src="js/visits.js?v=20260910l"></script>
+<script src="js/bgm.js?v=20260923"></script>
+<script src="js/nav.js?v=20261010c"></script>
+</body>
+</html>

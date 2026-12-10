@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="个人对战台 —— 登录后一眼看清“我 vs 对手”，打完全直接上报比分；完整赛程对阵表在独立的赛程对阵页">
+<title>对战台 · 炉石卡牌站</title>
+<link rel="stylesheet" href="css/style.css?v=20260911a">
+<link rel="stylesheet" href="css/tournament.css?v=20261010b">
+<link rel="stylesheet" href="css/wx.css">
+<link rel="stylesheet" href="css/deck.css?v=20261005b">
+<style>
+    /* ---------- 对战模式页：压缩顶部主视觉，让「我的对战」大卡成为主角 ---------- */
+    body.pg-battle #event-hero {
+        min-height: 0;
+        padding: 24px 24px 2px;
+    }
+    body.pg-battle #event-hero .tg-kicker { margin-bottom: 4px; }
+    body.pg-battle #event-hero .tg-title { font-size: clamp(1.6rem, 5vw, 2.6rem); }
+    body.pg-battle #event-hero .tg-sub { margin-top: 6px; font-size: 0.9rem; }
+    body.pg-battle #event-hero .tg-hero-meta { margin-top: 12px; }
+    body.pg-battle #event-hero .tg-hero-meta .badge { padding: 3px 12px; font-size: 11.5px; }
+    body.pg-battle #event-hero .tg-actions { margin-top: 8px; }
+    body.pg-battle #my-area { padding-top: 30px; }
+    /* 已登录且无需再报名时，隐藏登录/报名卡（页面底部另行提供返回入口） */
+    body.pg-battle.pg-hide-join #join-area { display: none; }
+
+    .vs-jump {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin: 14px auto 0;
+        max-width: 1160px;
+        padding: 0 24px;
+    }
+    .vs-jump a {
+        display: inline-block;
+        color: var(--text);
+        font-size: 13px;
+        text-decoration: none;
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 999px;
+        padding: 7px 16px;
+        transition: all 0.2s;
+    }
+    .vs-jump a:hover {
+        border-color: var(--gold-dim);
+        color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(243, 205, 116, 0.1);
+    }
+</style>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body class="pg-battle">
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div id="bg" aria-hidden="true"></div>
+
+<!-- ======== 导航 ======== -->
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a class="active" href="tournaments.html">赛事中心</a></li>
+        <li><a href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a href="hall.html">名人堂</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main id="main">
+
+    <!-- ======== 赛事简况（紧凑） ======== -->
+    <section id="event-hero">
+        <div class="container">
+            <p class="tg-back">
+                <a href="tournaments.html">← 全部赛事</a>
+                &nbsp;·&nbsp; <a href="tournament.html" id="back-detail">赛事详情</a>
+            </p>
+            <p class="tg-kicker" id="ev-kicker">CHANGE · CUP</p>
+            <h1 class="tg-title" id="ev-name">赛事</h1>
+            <p class="tg-sub" id="ev-subtitle"></p>
+            <div class="tg-hero-meta" id="ev-meta"></div>
+            <div class="tg-actions" id="ev-actions"></div>
+        </div>
+    </section>
+
+    <!-- ======== 快速跳转 ======== -->
+    <div class="vs-jump">
+        <a href="#my-area">🎯 我的对战</a>
+        <a data-event-href="bracket" href="bracket.html">📋 完整赛程（独立对阵页）</a>
+    </div>
+
+    <!-- ======== 我的对战（大卡优先：当前该打的场次） ======== -->
+    <section class="section" id="my-area">
+        <div class="container" id="my-box"></div>
+    </section>
+
+    <!-- ======== 登录 / 报名（未登录时显示） ======== -->
+    <section class="section" id="join-area">
+        <div class="container" id="join-box"></div>
+    </section>
+
+</main>
+
+<!-- ======== 页脚 ======== -->
+<footer id="footer">
+    <p>对战台 · 登录后页面优先展示你当前要对战的场次（含双方昵称 / 战网 ID），打完各自上报比分即可；完整赛程图请到「赛程对阵」页查看。</p>
+    <p style="margin-top:6px"><a href="tournaments.html">赛事中心</a> · <a href="tournament.html" id="foot-detail">返回赛事详情（报名 / 规则 / 手册）</a> · <a data-event-href="bracket" href="bracket.html">完整赛程对阵</a> · <a href="tournament-admin.html">主办方后台</a></p>
+</footer>
+
+<!-- ======== 职业 Ban 弹窗 ======== -->
+<div class="tg-modal" id="ban-modal" hidden>
+    <div class="tg-modal-mask" data-close="ban-modal"></div>
+    <div class="tg-modal-panel">
+        <button type="button" class="tg-modal-x" data-close="ban-modal">✕</button>
+        <h3>🔨 职业 Ban</h3>
+        <p class="tg-modal-sub" id="ban-vs"></p>
+        <p class="tg-hint" id="ban-tip"></p>
+        <div class="tg-ban-grid" id="ban-grid"></div>
+        <p class="tg-msg" id="ban-picked"></p>
+        <div class="tg-modal-foot">
+            <button type="button" class="admin-btn ghost" data-close="ban-modal">取消</button>
+            <button type="button" class="admin-btn primary" id="ban-submit">确认提交 Ban</button>
+        </div>
+        <p class="tg-msg" id="ban-msg"></p>
+    </div>
+</div>
+
+<!-- ======== 上报战绩弹窗 ======== -->
+<div class="tg-modal" id="report-modal" hidden>
+    <div class="tg-modal-mask" data-close="report-modal"></div>
+    <div class="tg-modal-panel">
+        <button type="button" class="tg-modal-x" data-close="report-modal">✕</button>
+        <h3>上传比赛数据</h3>
+        <p class="tg-modal-sub" id="report-vs"></p>
+
+        <div class="tg-field">
+            <label for="rpt-score">比赛结果（我方胜场 : 对方胜场）</label>
+            <select id="rpt-score" class="tg-input"></select>
+        </div>
+
+        <div class="tg-field">
+            <label for="rpt-note">备注（选填）</label>
+            <textarea id="rpt-note" class="tg-input" rows="3" maxlength="300" placeholder="可补充如：是否使用指定卡组、断线重连情况等"></textarea>
+        </div>
+
+        <div class="tg-modal-foot">
+            <button type="button" class="admin-btn ghost" data-close="report-modal">取消</button>
+            <button type="button" class="admin-btn primary" id="rpt-submit">提交上报</button>
+        </div>
+        <p class="tg-msg" id="report-msg"></p>
+    </div>
+</div>
+
+<!-- ======== 轻提示 ======== -->
+<div class="tg-toast" id="toast" hidden></div>
+
+<script src="js/wx.js?v=20260910k"></script>
+<script src="js/tournament.js?v=20261106a"></script>
+<script src="js/main.js?v=20260911a"></script>
+<script>
+    /* 「返回赛事详情 / 赛程对阵」等链接带上当前赛事标识 */
+    (function () {
+        var m = location.search.match(/[?&]e=([^&]+)/);
+        var q = m ? '?e=' + encodeURIComponent(decodeURIComponent(m[1])) : '';
+        ['back-detail', 'foot-detail'].forEach(function (id) {
+            var a = document.getElementById(id);
+            if (a) a.href = 'tournament.html' + q;
+        });
+        document.querySelectorAll('a[data-event-href]').forEach(function (a) {
+            a.href = a.getAttribute('data-event-href') + '.html' + q;
+        });
+    })();
+</script>
+<script src="js/visits.js?v=20260910l"></script>
+<script src="js/bgm.js?v=20260923"></script>
+<script src="js/nav.js?v=20261010c"></script>
+</body>
+</html>

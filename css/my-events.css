@@ -1,0 +1,117 @@
+/* ============================================================
+   我的报名（my-events.html）样式
+   依赖 css/style.css 的设计变量，复用 css/tournaments.css 的 .ev-* / .badge
+   ============================================================ */
+
+/* 状态筛选条 */
+.me-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+}
+.me-chip {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    transition: border-color .2s, background .2s, color .2s;
+}
+.me-chip:hover { background: rgba(255, 255, 255, 0.09); color: var(--text); }
+.me-chip .n {
+    font-size: 11.5px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-muted);
+}
+.me-chip.on {
+    color: var(--gold);
+    border-color: rgba(240, 201, 111, 0.55);
+    background: rgba(240, 201, 111, 0.1);
+}
+.me-chip.on .n { background: rgba(240, 201, 111, 0.18); color: var(--gold); }
+.me-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* 列表与卡片 */
+.me-list { display: flex; flex-direction: column; gap: 14px; }
+
+.me-card {
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-left: 3px solid var(--green);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color .2s, background .2s;
+}
+.me-card:hover { background: rgba(255, 255, 255, 0.065); }
+.me-card.st-active { border-left-color: var(--blue); }
+.me-card.st-finished { border-left-color: rgba(255, 255, 255, 0.22); opacity: .9; }
+.me-card.st-rejected { border-left-color: var(--red); }
+.me-card.st-out { border-left-color: rgba(255, 255, 255, 0.22); opacity: .9; }
+
+.me-card-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.me-title { min-width: 0; }
+.me-title .line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.me-title h3 { margin: 0; color: var(--text); font-size: 1.12rem; letter-spacing: .5px; }
+.me-title .me-sub { color: var(--text-muted); font-size: 13px; margin: 4px 0 0; line-height: 1.7; }
+.me-actions { flex: none; display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* 信息栅格：赛事名称 / 比赛时间 / 地点 / 报名时间 / 报名状态 */
+.me-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px 16px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.1);
+    padding-top: 12px;
+}
+.me-item { min-width: 0; }
+.me-item span { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 3px; }
+.me-item b { font-weight: 600; color: var(--text); font-size: 13.5px; word-break: break-word; }
+.me-item b.gold { color: var(--gold); }
+
+/* 备注：驳回原因 / 弃赛原因 / 席位说明 */
+.me-note {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 8px;
+    padding: 8px 11px;
+}
+.me-note.warn { color: var(--gold); background: rgba(240, 201, 111, 0.08); }
+.me-note.bad { color: var(--red); background: rgba(227, 107, 107, 0.08); }
+
+/* 载入中 / 底部 */
+.me-loading { text-align: center; padding: 48px 16px; color: var(--text-muted); font-size: 14px; }
+.me-foot { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 18px; }
+.me-foot .me-count { margin: 0; color: var(--text-muted); font-size: 12.5px; }
+.me-more-err { color: var(--red); font-size: 12.5px; margin: 0; }
+
+/* 移动端：卡片纵向排列，按钮拉满 */
+@media (max-width: 767px) {
+    .me-card-head { flex-direction: column; }
+    .me-actions { width: 100%; }
+    .me-actions .admin-btn { flex: 1 1 auto; text-align: center; }
+    .me-meta { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 400px) {
+    .me-card { padding: 14px 12px; }
+    .me-meta { grid-template-columns: 1fr; }
+    .me-chip { padding: 7px 11px; font-size: 12.5px; }
+}

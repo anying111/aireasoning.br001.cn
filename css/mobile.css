@@ -1,0 +1,117 @@
+/* ============================================================
+   移动端样式（由 js/nav.js 自动注入，无需每页加 <link>）
+   目标：375px 宽无横向滚动；底部导航 5 项；卡片式布局优先
+   制作者：大神丨啤酒屋南曦
+   ============================================================ */
+
+/* ---------- 底部导航：桌面端完全隐藏 ---------- */
+.hs-tabbar { display: none; }
+
+.hs-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    align-items: stretch;
+    justify-content: space-around;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgba(16, 10, 40, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(243, 205, 116, 0.22);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.4);
+}
+.hs-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px 2px 10px;
+    color: rgba(255, 255, 255, 0.62);
+    text-decoration: none;
+    font-size: 11.5px;
+    line-height: 1.2;
+    -webkit-tap-highlight-color: transparent;
+}
+.hs-tab-ico { font-size: 19px; line-height: 1; }
+.hs-tab-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.hs-tab.on { color: var(--gold, #f3cd74); font-weight: 700; }
+.hs-tab.on .hs-tab-ico { filter: drop-shadow(0 0 6px rgba(243, 205, 116, 0.55)); }
+.hs-tab:active { background: rgba(255, 255, 255, 0.05); }
+
+/* 未开放模块占位（总原则⑤：未开放功能不显示可操作按钮） */
+.hs-unopen {
+    border: 1px dashed rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    padding: 22px 18px;
+    text-align: center;
+    color: var(--text-muted, #b9a9d8);
+    font-size: 13.5px;
+    line-height: 1.9;
+    background: rgba(255, 255, 255, 0.03);
+}
+.hs-unopen b { color: var(--gold, #f3cd74); }
+
+/* 移动端通用卡片列表（新页面用） */
+.hs-card {
+    background: linear-gradient(150deg, rgba(64, 46, 138, 0.85), rgba(43, 30, 96, 0.9));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+}
+.hs-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hs-card-title { font-weight: 700; font-size: 15.5px; }
+.hs-card-sub { margin-top: 6px; font-size: 12.5px; color: var(--text-muted, #b9a9d8); line-height: 1.8; }
+.hs-pill {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--text-muted, #b9a9d8);
+}
+.hs-pill.ok { color: #79d38f; border-color: rgba(121, 211, 143, 0.5); background: rgba(121, 211, 143, 0.1); }
+.hs-pill.gold { color: var(--gold, #f3cd74); border-color: rgba(243, 205, 116, 0.5); background: rgba(243, 205, 116, 0.1); }
+.hs-pill.warn { color: #f0a35e; border-color: rgba(240, 163, 94, 0.5); background: rgba(240, 163, 94, 0.1); }
+.hs-pill.bad { color: #ef6b6b; border-color: rgba(239, 107, 107, 0.5); background: rgba(239, 107, 107, 0.1); }
+.hs-empty { text-align: center; color: var(--text-muted, #b9a9d8); font-size: 13px; padding: 26px 10px; }
+
+/* 皇冠标识（P0-2 起使用） */
+.hs-crown { margin-left: 4px; font-size: 0.92em; filter: drop-shadow(0 0 4px rgba(243, 205, 116, 0.6)); }
+
+/* ============================================================
+   手机端适配（≤720px）
+   ============================================================ */
+@media (max-width: 720px) {
+    /* 375px 宽绝不出现横向滚动 */
+    html, body { overflow-x: hidden; }
+    body.has-tabbar { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+
+    /* 媒体与表格不撑破视口 */
+    img, video, canvas, iframe, svg { max-width: 100%; }
+    table { max-width: 100%; }
+    pre, code { white-space: pre-wrap; word-break: break-word; }
+
+    .hs-tabbar { display: flex; }
+
+    /* 未开放占位在手机上更紧凑 */
+    .hs-unopen { padding: 18px 14px; font-size: 13px; }
+}
+
+/* 超窄屏（375/360）：进一步压缩留白，避免溢出 */
+@media (max-width: 400px) {
+    .container { padding-left: 12px !important; padding-right: 12px !important; }
+    .panel, .card { padding: 14px 12px; }
+    .data-table { font-size: 12.5px; }
+    .data-table th, .data-table td { padding: 7px 6px; }
+    .admin-btn, .tg-input, .btn { max-width: 100%; }
+    .tg-modal-body, .tg-modal { max-width: 100% !important; }
+    h1, h2, .sec-title { font-size: 1.28rem; }
+    .hs-tab { font-size: 11px; }
+    .hs-tab-ico { font-size: 18px; }
+}

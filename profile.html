@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="个人中心 —— 修改你的账号昵称、登录名与密码，一个账号报名任意赛事">
+<title>个人中心 · 炉石卡牌站</title>
+<link rel="stylesheet" href="css/style.css?v=20260911a">
+<link rel="stylesheet" href="css/tournament.css?v=20260910l">
+<link rel="stylesheet" href="css/tournaments.css">
+<link rel="stylesheet" href="css/profile.css">
+<link rel="stylesheet" href="css/wx.css">
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div id="bg" aria-hidden="true"></div>
+
+<!-- ======== 导航 ======== -->
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a class="active" href="tournaments.html">赛事中心</a></li>
+        <li><a href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a href="hall.html">名人堂</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main id="main">
+
+    <!-- ======== 主视觉 ======== -->
+    <section class="ev-page-hero">
+        <div class="container">
+            <p class="kicker">PERSONAL CENTER</p>
+            <h1>个人中心</h1>
+            <p class="sub">管理你的账号资料 —— 一个账号可报名任意赛事，这里的修改对<b style="color:var(--gold)">全部赛事</b>生效。</p>
+        </div>
+    </section>
+
+    <!-- ======== 账号内容 ======== -->
+    <section class="section" style="padding-top:6px">
+        <div class="container" style="max-width:800px">
+            <div id="pf-box">
+
+                <!-- 载入中 -->
+                <div class="pf-loading" id="pf-loading">载入账号信息…</div>
+
+                <!-- 未登录：登录 -->
+                <div id="pf-login" hidden>
+                    <div class="panel pf-login-card">
+                        <p class="sec-label" style="margin:0 0 2px">ACCOUNT</p>
+                        <h3 style="margin:0 0 16px">登录账号</h3>
+                        <div class="tg-field">
+                            <label for="pf-login-user">用户名</label>
+                            <input class="tg-input" id="pf-login-user" autocomplete="username" maxlength="30" placeholder="请输入登录用户名">
+                        </div>
+                        <div class="tg-field">
+                            <label for="pf-login-pass">密码</label>
+                            <input class="tg-input" id="pf-login-pass" type="password" autocomplete="current-password" placeholder="请输入密码">
+                        </div>
+                        <div class="tg-row" style="justify-content:space-between;align-items:center;flex-wrap:wrap">
+                            <label style="display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--text-muted)">
+                                <input type="checkbox" id="pf-login-remember" checked> 记住登录（30 天内免登录）
+                            </label>
+                            <button type="button" class="admin-btn primary" id="pf-login-submit">登 录</button>
+                        </div>
+                        <p class="tg-msg" id="pf-login-msg"></p>
+
+                        <div class="wx-or" data-wx-area hidden><span>或</span></div>
+                        <button type="button" class="wx-btn" id="pf-wx-login" data-wx-login hidden><span class="wx-ico">💬</span>微信一键登录</button>
+                        <p class="wx-tip" data-wx-area hidden>首次使用会引导你绑定已有账号，或注册一个新账号</p>
+                    </div>
+                    <p class="pf-login-alt">还没有账号？前往 <a href="tournaments.html">赛事中心</a> 注册一个，即可用同一账号报名任意赛事。</p>
+                    <p class="pf-login-alt">重复注册了两个账号？先登录你想保留的那个账号，再用 <a href="merge.html">账号合并</a> 把另一个并进来。</p>
+                </div>
+
+                <!-- 已登录：账号管理 -->
+                <div id="pf-main" hidden>
+
+                    <!-- 身份卡 -->
+                    <div class="panel">
+                        <div class="pf-head">
+                            <div class="pf-ava" aria-hidden="true">👤</div>
+                            <div class="pf-who">
+                                <h2 id="pf-nick-big">—</h2>
+                                <p class="pf-login-line">登录名：<b id="pf-user-txt">—</b><span class="badge dim" id="pf-role-badge" hidden>管理员账号</span></p>
+                            </div>
+                            <div class="pf-head-actions">
+                                <a class="admin-btn primary" href="my-events.html">🎯 我的报名</a>
+                                <a class="admin-btn" href="tournaments.html">← 赛事中心</a>
+                                <a class="admin-btn ghost" href="merge.html" title="重复注册了两个账号？把另一个账号并到当前账号">🔗 账号合并</a>
+                                <button type="button" class="admin-btn ghost" id="pf-logout">退出登录</button>
+                            </div>
+                        </div>
+                        <div class="pf-stats">
+                            <div class="st"><span>注册时间</span><b id="pf-reg-txt">—</b></div>
+                            <div class="st"><span>联系方式</span><b id="pf-contact-txt">未填写</b></div>
+                            <div class="st"><span>账号身份</span><b id="pf-role-txt">普通玩家</b></div>
+                        </div>
+                    </div>
+
+                    <!-- 我的报名 -->
+                    <div class="panel" id="pf-regs-panel">
+                        <div class="pf-sec-title">🎯 我的报名</div>
+                        <p class="pf-note" style="margin-top:0">当前账号已报名 <b style="color:var(--gold)" id="pf-regs-txt">—</b>，可查看每场比赛的报名时间、报名状态与比赛时间，并支持取消报名。</p>
+                        <div class="pf-form-foot">
+                            <a class="admin-btn primary" href="my-events.html">查看我的报名 →</a>
+                            <span class="pf-note" style="margin:0">按报名时间倒序 · 可按状态筛选</span>
+                        </div>
+                    </div>
+
+                    <!-- 基本资料 -->
+                    <div class="panel">
+                        <div class="pf-sec-title">✏️ 基本资料</div>
+                        <div class="tg-row">
+                            <div class="grow">
+                                <div class="tg-field">
+                                    <label>昵称（对外公开显示）<b>*</b></label>
+                                    <input class="tg-input" id="pf-nick" maxlength="20" placeholder="赛场上公开显示的名称">
+                                </div>
+                            </div>
+                            <div class="grow">
+                                <div class="tg-field">
+                                    <label>联系方式（QQ / 微信，选填）</label>
+                                    <input class="tg-input" id="pf-contact" maxlength="200" placeholder="主办方审核报名时可能用到">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tg-row">
+                            <div class="grow">
+                                <div class="tg-field">
+                                    <label>战网 ID（报名时自动带出，修改后会同步到已报名赛事）</label>
+                                    <input class="tg-input" id="pf-bt" maxlength="40" placeholder="例如：玩家昵称#12345">
+                                </div>
+                            </div>
+                            <div class="grow">
+                                <div class="tg-field">
+                                    <label>常用服务器</label>
+                                    <select class="tg-input" id="pf-sv"><option>国服</option><option>亚服</option><option>美服</option><option>欧服</option></select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pf-form-foot">
+                            <button type="button" class="admin-btn primary" id="pf-nick-save">保存资料</button>
+                            <p class="tg-msg" id="pf-nick-msg"></p>
+                        </div>
+                        <p class="pf-note">提示：昵称会在赛事中心公开展示，请勿填写手机号等隐私信息；联系方式仅在主办方审核报名时使用。保存战网 ID 后，网站与小程序报名时会自动填入，无需每次手动输入；<b style="color:var(--text)">如果报名时把战网 ID 填错了</b>，在这里改成正确的再保存，你已报名赛事里的报名记录会一起更正（已开赛 / 已结束的赛事同样会更新；若该战网 ID 在本场已被其他账号使用，则那一场不会同步，会提示你联系主办方）。</p>
+                    </div>
+
+                    <!-- 选手资料（全赛事共用的选手卡素材） -->
+                    <div class="panel">
+                        <div class="pf-sec-title">📇 选手资料</div>
+                        <p class="pf-note" style="margin-top:0">全赛事共用的选手卡素材：提交赛事「我的选手卡」时会自动带入这些资料与照片，改这里即可全局更新。照片预览仅本人可见，各赛事选手卡的审核互相独立。</p>
+                        <div class="card-photo" id="pf-pp-photo"><span class="tg-hint">尚未上传照片</span></div>
+                        <input type="file" id="pf-pp-file" accept="image/*" hidden>
+                        <div class="tg-row">
+                            <div class="grow">
+                                <div class="tg-field">
+                                    <label>年龄</label>
+                                    <input class="tg-input" id="pf-pp-age" maxlength="20" placeholder="例如：18">
+                                </div>
+                            </div>
+                            <div class="grow">
+                                <div class="tg-field">
+                                    <label>擅长卡组 / 打法</label>
+                                    <input class="tg-input" id="pf-pp-best" maxlength="60" placeholder="例如：快攻德、宇宙牧">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tg-field">
+                            <label>个人格言</label>
+                            <input class="tg-input" id="pf-pp-motto" maxlength="100" placeholder="展示在选手卡上的一句话">
+                        </div>
+                        <div class="pf-form-foot">
+                            <button type="button" class="admin-btn" id="pf-pp-pick">选择照片</button>
+                            <button type="button" class="admin-btn ghost" id="pf-pp-clear" hidden>删除照片</button>
+                            <button type="button" class="admin-btn primary" id="pf-pp-save">保存选手资料</button>
+                        </div>
+                        <p class="tg-msg" id="pf-pp-msg"></p>
+                    </div>
+
+                    <!-- 微信绑定 -->
+                    <div class="panel" id="pf-wx-panel" hidden>
+                        <div class="pf-sec-title">💬 微信登录</div>
+                        <div class="wx-state">
+                            <div class="wx-txt">
+                                <span id="pf-wx-txt">—</span>
+                                <small id="pf-wx-sub">绑定后可在微信里一键登录，无需记住密码</small>
+                            </div>
+                            <button type="button" class="wx-btn ghost" id="pf-wx-bind" hidden>绑定微信</button>
+                            <button type="button" class="admin-btn ghost" id="pf-wx-unbind" hidden>解除绑定</button>
+                        </div>
+                        <p class="tg-msg" id="pf-wx-msg"></p>
+                        <p class="pf-note">一个微信只能绑定一个账号；一个账号也只能绑定一个微信。解除绑定后仍可用用户名 + 密码登录。</p>
+                    </div>
+
+                    <!-- 小程序绑定 -->
+                    <span id="mp-bind" aria-hidden="true"></span>
+                    <div class="panel" id="pf-mp-panel" hidden>
+                        <div class="pf-sec-title">📱 小程序绑定</div>
+                        <div class="wx-state">
+                            <div class="wx-txt">
+                                <span id="pf-mp-txt">—</span>
+                                <small id="pf-mp-sub">绑定后可在微信小程序「添加到我的小程序」随时直达赛事系统</small>
+                            </div>
+                            <button type="button" class="wx-btn ghost" id="pf-mp-gen">生成绑定码</button>
+                            <button type="button" class="admin-btn ghost" id="pf-mp-unbind" hidden>解除绑定</button>
+                        </div>
+                        <div id="pf-mp-code-box" hidden>
+                            <p style="margin:12px 0 4px">在微信小程序「我的 → 绑定网站账号」中输入以下绑定码（10 分钟内有效，仅可使用一次）：</p>
+                            <p id="pf-mp-code" style="font-size:26px;font-weight:700;letter-spacing:6px;color:var(--text);user-select:all">——————</p>
+                        </div>
+                        <p class="tg-msg" id="pf-mp-msg"></p>
+                        <p class="pf-note">一个微信只能绑定一个账号；一个账号也只能绑定一个微信。绑定的是<b style="color:var(--text)">微信小程序</b>，与上方「微信一键登录」（公众号授权）互不影响。</p>
+                    </div>
+
+                    <!-- 修改登录名 -->
+                    <div class="panel">
+                        <div class="pf-sec-title">🔑 修改登录名</div>
+                        <div class="pf-current-box">
+                            <p class="cur">当前登录名（仅用于登录，不会对外公开）</p>
+                            <input class="tg-input" id="pf-user-now" readonly>
+                        </div>
+                        <div class="tg-row">
+                            <div class="grow">
+                                <div class="tg-field">
+                                    <label>新的用户名 <b>*</b></label>
+                                    <input class="tg-input" id="pf-user-new" maxlength="24" placeholder="2 个以上字符：中英文 / 数字 / _ -">
+                                </div>
+                            </div>
+                            <div class="grow">
+                                <div class="tg-field">
+                                    <label>输入当前密码确认 <b>*</b></label>
+                                    <input class="tg-input" id="pf-user-pwd" type="password" autocomplete="current-password" placeholder="用于验证身份">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pf-form-foot">
+                            <button type="button" class="admin-btn" id="pf-user-save">保存新登录名</button>
+                            <p class="tg-msg" id="pf-user-msg"></p>
+                        </div>
+                        <p class="pf-note">修改后本次登录不受影响，<b style="color:var(--text)">下次登录请使用新的用户名</b>。用户名只用来登录，赛场上展示的仍是你的昵称。</p>
+                    </div>
+
+                    <!-- 修改密码 -->
+                    <div class="panel">
+                        <div class="pf-sec-title">🔒 修改密码</div>
+                        <div class="tg-row">
+                            <div class="grow">
+                                <div class="tg-field">
+                                    <label>当前密码 <b>*</b></label>
+                                    <input class="tg-input" id="pf-pass-old" type="password" autocomplete="current-password">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tg-row">
+                            <div class="grow">
+                                <div class="tg-field">
+                                    <label>新密码（至少 6 位）<b>*</b></label>
+                                    <input class="tg-input" id="pf-pass-new" type="password" autocomplete="new-password">
+                                </div>
+                            </div>
+                            <div class="grow">
+                                <div class="tg-field">
+                                    <label>再次输入新密码 <b>*</b></label>
+                                    <input class="tg-input" id="pf-pass-new2" type="password" autocomplete="new-password">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pf-form-foot">
+                            <button type="button" class="admin-btn" id="pf-pass-save">更新密码</button>
+                            <p class="tg-msg" id="pf-pass-msg"></p>
+                        </div>
+                        <p class="pf-note">更新密码后，其它已登录的会话可能失效，请妥善保管好新密码。</p>
+                    </div>
+
+                    <!-- 账号合并 -->
+                    <div class="panel" id="pf-merge-panel">
+                        <div class="pf-sec-title">🔗 账号合并</div>
+                        <p class="pf-note" style="margin-top:0">报名时不小心注册了两个账号？可以把「另一个账号」并入<b style="color:var(--text)">当前登录的账号</b>，报名、对阵与比分记录会一起合并过来；合并后旧账号将无法登录。</p>
+                        <div class="pf-form-foot">
+                            <a class="admin-btn" href="merge.html">去合并账号 →</a>
+                            <span class="pf-note" style="margin:0">只能合并你自己名下的账号（需要输入另一个账号的密码验证）</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ======== 页脚 ======== -->
+<footer id="footer">
+    <p>炉石民间赛事平台 · 一个账号报名任意比赛 · 每场比赛独立对阵 / 战报 / 赞助</p>
+    <p style="margin-top:6px">返回 <a href="tournaments.html">赛事中心</a> · <a href="merge.html">账号合并</a> · <a href="index.html">炉石卡牌站首页</a> · <a href="tournament-admin.html">主办方后台</a></p>
+</footer>
+
+<!-- ======== 轻提示 ======== -->
+<div class="tg-toast" id="toast" hidden></div>
+
+<script src="js/wx.js?v=20260910k"></script>
+<script src="js/profile.js?v=20261010c"></script>
+<script src="js/mp_link.js?v=20260918"></script>
+<script src="js/main.js?v=20260911a"></script>
+<script src="js/visits.js?v=20260910l"></script>
+<script src="js/bgm.js?v=20260923"></script>
+<script src="js/nav.js?v=20261010c"></script>
+</body>
+</html>

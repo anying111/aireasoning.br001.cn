@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微信授权中转</title>
+<!--
+    ============================ 使用说明 ============================
+    公众号「网页授权域名」只能配置 2 个。当炉石卡牌站所在域名没抢到名额时，
+    把本文件原样上传到【已授权域名】的站点根目录（例如 https://w7.xxx.com/wx_proxy.html），
+    然后把 api/wx_config.php 里的 proxy 填成这个页面的完整地址即可。
+
+    其余什么都不用改：api/wx_login.php 会自动把本站回调地址作为 target 传过来，
+    本页面负责跳微信授权，拿到 code 后再跳回本站的 api/wx_callback.php。
+    ==================================================================
+-->
+<style>
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f5f5f5;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .box { text-align: center; padding: 28px 24px; background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.1); }
+    .spinner { width: 38px; height: 38px; margin: 0 auto 14px; border: 3px solid #e2e2e2; border-top-color: #07c160; border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .err { color: #e74c34; line-height: 1.9; }
+</style>
+</head>
+<body>
+<div class="box" id="box">
+    <div class="spinner"></div>
+    <p>正在跳转微信授权…</p>
+</div>
+
+<script>
+(function () {
+    var DEFAULT_APPID = 'wxc1caab22ade164fb';
+
+    function params() {
+        var q = location.search.replace(/^\?/, '');
+        var o = {};
+        q.split('&').forEach(function (kv) {
+            if (!kv) return;
+            var i = kv.indexOf('=');
+            var k = i < 0 ? kv : kv.slice(0, i);
+            var v = i < 0 ? '' : kv.slice(i + 1);
+            o[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, ' '));
+        });
+        return o;
+    }
+
+    function fail(html) {
+        document.getElementById('box').innerHTML = '<div class="err">' + html + '</div>';
+    }
+
+    var p = params();
+    var target = p.target || '';
+    var code = p.code || '';
+    var state = p.state || '';
+    var appid = p.appid || DEFAULT_APPID;
+    var scope = (p.scope === 'snsapi_base') ? 'snsapi_base' : 'snsapi_userinfo';
+
+    if (!target) {
+        fail('<h3>缺少 target 参数</h3><p>本页由站点自动调用，无需手动访问。</p>');
+        return;
+    }
+
+    // 第二次进入：微信已回调并带上 code，拼回目标地址（避免重复参数）
+    if (code) {
+        var url = target;
+        if (url.indexOf('?') === -1) url += '?';
+        else url += '&';
+        url += 'code=' + encodeURIComponent(code);
+        // state 只在目标地址没带时才追加
+        if (state && url.indexOf('state=') === -1) url += '&state=' + encodeURIComponent(state);
+        location.href = url;
+        return;
+    }
+
+    // 第一次进入：跳微信授权，回调地址仍是本页（保留 target/state/appid/scope）
+    var redirectUri = location.href.split('#')[0];
+    var auth = 'https://open.weixin.qq.com/connect/oauth2/authorize'
+        + '?appid=' + encodeURIComponent(appid)
+        + '&redirect_uri=' + encodeURIComponent(redirectUri)
+        + '&response_type=code'
+        + '&scope=' + scope
+        + '&state=' + encodeURIComponent(state)
+        + '#wechat_redirect';
+    location.href = auth;
+})();
+</script>
+</body>
+</html>

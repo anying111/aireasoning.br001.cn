@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="炉石民间赛事中心 —— 浏览当前全部比赛，一个账号可报名任意赛事">
+<title>赛事中心 · 炉石卡牌站</title>
+<link rel="stylesheet" href="css/style.css?v=20260911a">
+<link rel="stylesheet" href="css/tournament.css?v=20260910l">
+<link rel="stylesheet" href="css/tournaments.css">
+<link rel="stylesheet" href="css/wx.css">
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div id="bg" aria-hidden="true"></div>
+
+<!-- ======== 导航 ======== -->
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a class="active" href="tournaments.html">赛事中心</a></li>
+        <li><a href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a href="hall.html">名人堂</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main id="main">
+
+    <!-- ======== 赛事中心主视觉 ======== -->
+    <section class="ev-page-hero">
+        <div class="container">
+            <p class="kicker">TOURNAMENT CENTER</p>
+            <h1>赛事中心</h1>
+            <p class="sub">平台持续举办多场比赛 —— 注册一个账号即可报名<b style="color:var(--gold)">任意</b>赛事，每场比赛独立报名 / 抽签 / 上报与赞助。</p>
+        </div>
+    </section>
+
+    <!-- ======== 赛事列表 ======== -->
+    <section class="section" style="padding-top:8px">
+        <div class="container" style="max-width:960px">
+
+            <!-- 账号工具条 -->
+            <div class="ev-toolbar" id="ev-toolbar"></div>
+
+            <p class="sec-label">ALL EVENTS</p>
+            <h2 class="sec-title">全部赛事</h2>
+            <div class="ev-list" id="ev-list"></div>
+
+        </div>
+    </section>
+
+</main>
+
+<!-- ======== 页脚 ======== -->
+<footer id="footer">
+    <p>炉石民间赛事平台 · 一个账号报名任意比赛 · 每场比赛独立对阵 / 战报 / 赞助</p>
+    <p style="margin-top:6px">返回 <a href="index.html">炉石卡牌站首页</a> · <a href="tournament-admin.html">主办方后台</a></p>
+</footer>
+
+<!-- ======== 登录 / 注册弹窗 ======== -->
+<div class="tg-modal" id="auth-modal" hidden>
+    <div class="tg-modal-mask" data-close="auth-modal"></div>
+    <div class="tg-modal-panel">
+        <button type="button" class="tg-modal-x" data-close="auth-modal">✕</button>
+        <h3 id="auth-title">登录账号</h3>
+        <div class="tg-tabs" id="auth-tabs">
+            <button type="button" class="tg-tab on" data-mode="login" aria-pressed="true">登录</button>
+            <button type="button" class="tg-tab" data-mode="register" aria-pressed="false">注册账号</button>
+        </div>
+
+        <div class="tg-field">
+            <label for="auth-user">用户名 <b>*</b></label>
+            <input class="tg-input" id="auth-user" autocomplete="username" maxlength="30">
+        </div>
+        <div class="tg-field">
+            <label for="auth-pass">密码 <b>*</b></label>
+            <input class="tg-input" id="auth-pass" type="password" autocomplete="current-password">
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;margin:6px 0 2px;font-size:13px;color:var(--text-muted)">
+            <input type="checkbox" id="auth-remember" checked> 记住登录（30 天内免登录）
+        </label>
+
+        <div class="tg-field" id="auth-nick-field" hidden>
+            <label for="auth-nick">昵称（赛场上公开显示，请勿填手机号）<b>*</b></label>
+            <input class="tg-input" id="auth-nick" maxlength="20">
+        </div>
+        <div class="tg-field" id="auth-contact-field" hidden>
+            <label for="auth-contact">联系方式（QQ / 微信，选填）</label>
+            <input class="tg-input" id="auth-contact" maxlength="200">
+        </div>
+        <p class="tg-hint" id="auth-hint" style="margin-top:4px">提示：账号名仅用于登录、不会公开；对外展示的是<b>昵称</b>与报名时的<b>战网 ID</b>。</p>
+
+        <div class="tg-modal-foot">
+            <button type="button" class="admin-btn ghost" data-close="auth-modal">取消</button>
+            <button type="button" class="admin-btn primary" id="auth-submit">登录</button>
+        </div>
+        <p class="tg-msg" id="auth-msg"></p>
+
+        <div class="wx-or" data-wx-area hidden><span>或</span></div>
+        <button type="button" class="wx-btn" id="auth-wx" data-wx-login hidden><span class="wx-ico">💬</span>微信一键登录</button>
+        <p class="wx-tip" data-wx-area hidden>首次使用会引导你绑定已有账号，或注册一个新账号</p>
+    </div>
+</div>
+
+<!-- ======== 创建赛事弹窗（管理员） ======== -->
+<div class="tg-modal" id="new-event-modal" hidden>
+    <div class="tg-modal-mask" data-close="new-event-modal"></div>
+    <div class="tg-modal-panel">
+        <button type="button" class="tg-modal-x" data-close="new-event-modal">✕</button>
+        <h3>创建新赛事</h3>
+        <p class="tg-modal-sub">每场比赛拥有独立的数据包（报名 / 对阵 / 战报 / 赞助），创建后可进入后台设置规则与开放报名。</p>
+
+        <div class="ev-form-grid">
+            <div class="tg-field">
+                <label>赛事名称 <b>*</b></label>
+                <input class="tg-input" id="ne-name" maxlength="60" placeholder="例如：第二届长歌杯">
+            </div>
+            <div class="tg-field">
+                <label>赛事标识（slug，网址用，创建后不可改）<b>*</b></label>
+                <input class="tg-input" id="ne-slug" maxlength="40" placeholder="例如：zhangge-cup-2" style="font-family:Consolas,monospace">
+            </div>
+            <div class="tg-field">
+                <label>副标题（一句话介绍）</label>
+                <input class="tg-input" id="ne-subtitle" maxlength="100" placeholder="例如：炉石传说标准模式 · 单败淘汰">
+            </div>
+            <div class="tg-field">
+                <label>主办方</label>
+                <input class="tg-input" id="ne-organizer" maxlength="40" placeholder="例如：长歌杯赛事组">
+            </div>
+        </div>
+
+        <div class="tg-field">
+            <label>报名截止（可留空）</label>
+            <input class="tg-input" id="ne-deadline" maxlength="30" placeholder="例如：9 月 20 日 20:00">
+        </div>
+
+        <label style="display:flex;gap:8px;align-items:center;margin:2px 0 6px;font-size:13px;color:var(--text-muted)">
+            <input type="checkbox" id="ne-regopen" checked> 创建后立即开放报名
+        </label>
+        <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:13px;color:var(--text-muted)">
+            <input type="checkbox" id="ne-autoapprove" checked> 报名后自动通过（关闭则由主办方逐个审核）
+        </label>
+
+        <div class="tg-modal-foot">
+            <button type="button" class="admin-btn ghost" data-close="new-event-modal">取消</button>
+            <button type="button" class="admin-btn primary" id="ne-submit">创建赛事</button>
+        </div>
+        <p class="tg-msg" id="ne-msg"></p>
+    </div>
+</div>
+
+<!-- ======== 轻提示 ======== -->
+<div class="tg-toast" id="toast" hidden></div>
+
+<script src="js/wx.js?v=20260910k"></script>
+<script src="js/tournaments.js?v=20260912f"></script>
+<script src="js/main.js?v=20260911a"></script>
+<script src="js/visits.js?v=20260910l"></script>
+<script src="js/bgm.js?v=20260923"></script>
+<script src="js/nav.js?v=20261010c"></script>
+</body>
+</html>

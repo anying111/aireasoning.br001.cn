@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="赛事完整赛程对阵图 —— 单败 / 双败淘汰整页展示，可横向查看；无论 32 人还是 256 人大场面都不受页面长度限制">
+<title>赛程对阵 · 炉石卡牌站</title>
+<link rel="stylesheet" href="css/style.css?v=20260911a">
+<link rel="stylesheet" href="css/tournament.css?v=20261010b">
+<style>
+    /* ---------- 对阵页：顶部主视觉紧凑化，对阵图整幅展示 ---------- */
+    body.pg-bracket #event-hero {
+        min-height: 0;
+        padding: 24px 24px 2px;
+    }
+    body.pg-bracket #event-hero .tg-kicker { margin-bottom: 4px; }
+    body.pg-bracket #event-hero .tg-title { font-size: clamp(1.6rem, 5vw, 2.6rem); }
+    body.pg-bracket #event-hero .tg-sub { margin-top: 6px; font-size: 0.9rem; }
+    body.pg-bracket #event-hero .tg-hero-meta { margin-top: 12px; }
+    body.pg-bracket #event-hero .tg-hero-meta .badge { padding: 3px 12px; font-size: 11.5px; }
+    body.pg-bracket #event-hero .tg-actions { margin-top: 8px; }
+    body.pg-bracket #bracket-area { padding-top: 30px; }
+
+    .vs-jump {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin: 14px auto 0;
+        max-width: 1160px;
+        padding: 0 24px;
+    }
+    .vs-jump a {
+        display: inline-block;
+        color: var(--text);
+        font-size: 13px;
+        text-decoration: none;
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 999px;
+        padding: 7px 16px;
+        transition: all 0.2s;
+    }
+    .vs-jump a:hover {
+        border-color: var(--gold-dim);
+        color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(243, 205, 116, 0.1);
+    }
+
+    /* 对阵图占满整行，不受 1160px 容器限制：人数越多越宽，横向滚动查看 */
+    .bracket-view {
+        width: 100%;
+        padding: 0 8px;
+        box-sizing: border-box;
+    }
+    .bracket-view .tg-bracket {
+        padding-bottom: 14px;
+    }
+    body.pg-bracket #bracket-area .sec-title { margin-bottom: 0; }
+
+    /* 导出对阵图按钮（与跳转胶囊同风格，金色描边突出） */
+    .vs-export {
+        margin-left: 14px;
+        border: 1px solid rgba(243, 205, 116, 0.55);
+        background: rgba(243, 205, 116, 0.1);
+        color: var(--gold);
+        font-size: 13px;
+        border-radius: 999px;
+        padding: 8px 18px;
+        cursor: pointer;
+        transition: all 0.2s;
+        vertical-align: middle;
+    }
+    .vs-export:hover { background: rgba(243, 205, 116, 0.22); box-shadow: 0 0 0 3px rgba(243, 205, 116, 0.12); }
+    .vs-export:disabled { opacity: 0.6; cursor: wait; }
+</style>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body class="pg-bracket">
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div id="bg" aria-hidden="true"></div>
+
+<!-- ======== 导航 ======== -->
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a class="active" href="tournaments.html">赛事中心</a></li>
+        <li><a href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a href="hall.html">名人堂</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main id="main">
+
+    <!-- ======== 赛事简况（紧凑） ======== -->
+    <section id="event-hero">
+        <div class="container">
+            <p class="tg-back">
+                <a href="tournaments.html">← 全部赛事</a>
+                &nbsp;·&nbsp; <a href="tournament.html" id="back-detail">赛事详情</a>
+            </p>
+            <p class="tg-kicker" id="ev-kicker">CHANGE · CUP</p>
+            <h1 class="tg-title" id="ev-name">赛事</h1>
+            <p class="tg-sub" id="ev-subtitle"></p>
+            <div class="tg-hero-meta" id="ev-meta"></div>
+            <div class="tg-actions" id="ev-actions"></div>
+        </div>
+    </section>
+
+    <!-- ======== 快速跳转 ======== -->
+    <div class="vs-jump">
+        <a href="#bracket-area">📋 本页赛程对阵</a>
+        <a data-event-href="battle" href="battle.html">🎯 我的对战大屏（只盯自己那场）</a>
+        <a data-event-href="tournament" href="tournament.html">🏠 赛事详情（报名 / 选手 / 上报）</a>
+    </div>
+
+    <!-- ======== 完整赛程对阵（全宽横向展示） ======== -->
+    <section class="section" id="bracket-area">
+        <div class="container">
+            <div class="sec-head">
+                <h2 class="sec-title">完整赛程对阵</h2>
+                <button class="vs-export" id="btn-view-tree" type="button" aria-pressed="true" title="经典树形对阵图（第 1 轮在左，决赛在右，带晋级连线）">🌳 树形图</button>
+                <button class="vs-export" id="btn-view-list" type="button" aria-pressed="false" title="按轮次分列展示（每轮一竖列）">📋 分轮列表</button>
+                <button class="vs-export" id="btn-export-bracket" type="button" title="生成整幅对阵长图（含炉石卡牌站水印），可直接发群里">📸 导出全部（PNG）</button>
+                <select class="tg-input" id="grp-export" style="width:auto" aria-label="选择要导出的分组" title="按分组导出时选择哪一组"></select>
+                <button class="vs-export" id="btn-export-group" type="button" title="只导出所选分组的那一段赛程图（含水印）">📸 导出该组（PNG）</button>
+                <span class="sec-head-sub">树形 / 分轮两种看法 · 页面每 20 秒自动刷新 · 选手多时请横向拖动查看（M=场次号 · R=后续轮次占位 · 未定槽位为 TBD）</span>
+            </div>
+            <div class="br-find">
+                <input class="tg-input" id="br-search" type="search" aria-label="按昵称或战网 ID 查找我的对阵" placeholder="输入昵称或战网 ID，秒找自己的位置与对手" style="flex:1;min-width:200px;max-width:340px">
+                <button class="vs-export" id="btn-br-find" type="button" title="定位到你在对阵图中的位置">🔍 找我的对手</button>
+                <a class="vs-export" data-event-href="battle" href="battle.html" title="登录后在这里上报比分 / 提交 Ban">🎮 我的比赛</a>
+                <span class="sec-head-sub" id="br-find-tip"></span>
+            </div>
+        </div>
+        <div class="bracket-view">
+            <div class="tg-bracket" id="bracket-box"></div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ======== 页脚 ======== -->
+<footer id="footer">
+    <p>赛程对阵页 · 仅供查看当前与未来的所有对阵安排；报名、上报比分、职业 Ban 等操作请回赛事详情或对战大屏完成。</p>
+    <p style="margin-top:6px"><a href="tournaments.html">赛事中心</a> · <a href="tournament.html" id="foot-detail">返回赛事详情</a> · <a data-event-href="battle" href="battle.html">对战大屏模式</a> · <a href="tournament-admin.html">主办方后台</a></p>
+</footer>
+
+<!-- ======== 轻提示 ======== -->
+<div class="tg-toast" id="toast" hidden></div>
+
+<script src="js/html2canvas.min.js"></script>
+<script src="js/tournament.js?v=20261106a"></script>
+<script src="js/main.js?v=20260911a"></script>
+<script>
+    /* 「返回赛事详情 / 对战大屏」等链接带上当前赛事标识 */
+    (function () {
+        var m = location.search.match(/[?&]e=([^&]+)/);
+        var q = m ? '?e=' + encodeURIComponent(decodeURIComponent(m[1])) : '';
+        ['back-detail', 'foot-detail'].forEach(function (id) {
+            var a = document.getElementById(id);
+            if (a) a.href = 'tournament.html' + q;
+        });
+        document.querySelectorAll('a[data-event-href]').forEach(function (a) {
+            a.href = a.getAttribute('data-event-href') + '.html' + q;
+        });
+    })();
+</script>
+<script src="js/visits.js?v=20260910l"></script>
+<script src="js/bgm.js?v=20260923"></script>
+<script src="js/nav.js?v=20261010c"></script>
+</body>
+</html>

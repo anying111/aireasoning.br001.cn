@@ -1,0 +1,23 @@
+# 本地真实数据、密钥与备份：严禁提交
+_private/
+
+# 运行时生成物
+data/session/
+data/profile_photos/
+data/sponsor_qr/
+data/sponsor_gift/
+data/tournament/uploads/
+data/events/*/
+!data/events/example-cup/
+data/admin.key
+data/*.log
+*.log
+
+# 本地工具与 IDE
+.codebuddy/
+.edge-tmp/
+.php-tools/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

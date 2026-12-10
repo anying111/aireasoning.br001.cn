@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="炉石卡牌站 · 投票管理后台 —— 实时得分榜 / 投票汇总导出 / 合并投票分更新排名">
+<meta name="robots" content="noindex,nofollow">
+<title>投票管理 · 炉石卡牌站</title>
+<link rel="stylesheet" href="css/style.css?v=20260911a">
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div id="bg" aria-hidden="true"></div>
+
+<!-- ======== 导航 ======== -->
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="tournaments.html">赛事中心</a></li>
+        <li><a href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a href="admin.html" class="active">管理</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="sec-label">ADMIN</p>
+            <h2 class="sec-title">投票管理后台</h2>
+
+            <!-- 登录 -->
+            <div class="panel admin-login" id="login-box">
+                <h3 class="admin-login-title">🔒 管理登录</h3>
+                <p class="admin-tip">请输入管理密码（部署后在服务器 <code>data/admin.key</code> 文件中设置的密码）</p>
+                <div class="admin-login-row">
+                    <input type="password" id="admin-pwd" placeholder="管理密码" autocomplete="current-password">
+                    <button id="admin-login-btn" class="admin-btn primary">登录</button>
+                </div>
+                <p class="admin-msg" id="login-msg"></p>
+            </div>
+
+            <!-- 主界面 -->
+            <div id="admin-main" hidden>
+                <div class="admin-alert" id="admin-alert"></div>
+
+                <div class="stats-grid admin-stats">
+                    <div class="stat-card"><b id="st-total">—</b><span>卡牌总数</span></div>
+                    <div class="stat-card"><b id="st-votes">—</b><span>累计票数</span></div>
+                    <div class="stat-card"><b id="st-voters">—</b><span>参与人数</span></div>
+                    <div class="stat-card"><b id="st-cards">—</b><span>获投票卡数</span></div>
+                </div>
+
+                <div class="admin-actions">
+                    <button class="admin-btn" id="refresh-btn">🔄 刷新</button>
+                    <button class="admin-btn" id="export-btn">⬇ 导出汇总 CSV</button>
+                    <button class="admin-btn" id="preview-btn">🔎 预览合并排名</button>
+                    <button class="admin-btn danger" id="merge-btn">⚡ 合并投票分并更新排名</button>
+                    <button class="admin-btn danger" id="reset-btn">🗑 清空全部投票</button>
+                    <button class="admin-btn ghost" id="logout-btn">退出</button>
+                </div>
+
+                <div id="preview-box" hidden></div>
+
+                <div class="admin-filters">
+                    <input type="search" id="admin-search" placeholder="🔍 搜索卡名…">
+                    <select id="admin-class"><option value="">全部职业</option></select>
+                </div>
+
+                <div class="tbl-wrap">
+                    <table class="data-table admin-table">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th data-key="name">名称</th>
+                            <th data-key="class">职业</th>
+                            <th class="num" data-key="cost">费用</th>
+                            <th class="num" data-key="totalScore">基础分</th>
+                            <th class="num" data-key="voteScore">社区加分</th>
+                            <th class="num" data-key="voters">投票人数</th>
+                            <th class="num" data-key="finalScore">总得分</th>
+                        </tr>
+                        </thead>
+                        <tbody id="admin-tbody"></tbody>
+                    </table>
+                </div>
+                <p id="admin-info" class="admin-info"></p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- ======== 页脚 ======== -->
+<footer id="footer">
+    <p>数据来源：炉石传说官方卡牌浏览器接口 · 制作者：大神丨啤酒屋南曦</p>
+</footer>
+
+<script src="js/data-loader.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/main.js?v=20260911a"></script>
+<script src="js/visits.js?v=20260910l"></script>
+</body>
+</html>

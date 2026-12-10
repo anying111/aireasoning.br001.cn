@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="双战队阵营战对阵 —— 一键查询自己的对手，实时查看双方剩余人数、单挑权与本轮对阵">
+<title>战队对阵 · 炉石卡牌站</title>
+<link rel="stylesheet" href="css/style.css?v=20260911a">
+<link rel="stylesheet" href="css/tournament.css?v=20261010b">
+<style>
+    /* 全站背景是第一层 #bg（position:fixed; z-index:0; 不透明底色），
+       其它页面靠 .container/.section 的 position:relative + z-index:1 浮在它上面；
+       这里漏了这两行 → 整页内容被紫色背景盖住（页面看着全空）。 */
+    body.pg-team #tm-wrap { max-width: 1160px; margin: 0 auto; padding: 28px 20px 60px; position: relative; z-index: 1; }
+    .tm-kicker { color: var(--gold-dim); letter-spacing: 3px; font-size: 12px; margin-bottom: 6px; }
+    .tm-title { font-size: clamp(1.5rem, 4.5vw, 2.4rem); margin: 0 0 10px; }
+    .tm-sub { color: var(--text-muted); font-size: 14px; line-height: 1.8; }
+    .tm-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+    .tm-chip {
+        font-size: 12.5px; color: var(--text); border: 1px solid var(--border);
+        background: var(--card); border-radius: 999px; padding: 5px 14px;
+    }
+    .tm-chip.gold { color: var(--gold); border-color: var(--gold-dim); background: rgba(243,205,116,0.08); }
+    .tm-champ { margin: 14px 0 0; font-size: 20px; font-weight: 700; color: var(--gold); }
+
+    /* 顶部双队队标 VS 横幅 */
+    .tm-vs {
+        display: flex; align-items: center; justify-content: center; gap: 18px;
+        margin: 18px 0 4px; padding: 18px 16px;
+        border: 1px solid var(--border); border-radius: 16px;
+        background:
+            radial-gradient(620px 210px at 14% 0%, rgba(155, 108, 248, 0.20), transparent 62%),
+            radial-gradient(620px 210px at 86% 100%, rgba(243, 205, 116, 0.16), transparent 62%),
+            var(--card);
+    }
+    .tm-vs-side { flex: 1; display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .tm-vs-side:last-child { flex-direction: row-reverse; text-align: right; }
+    .tm-vs-logo {
+        width: 106px; height: 106px; object-fit: contain; flex: none;
+        border-radius: 14px; background: rgba(0, 0, 0, 0.28);
+        border: 1px solid var(--border); padding: 6px;
+    }
+    .tm-vs-logo.ph { display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; color: var(--gold); }
+    .tm-vs-info { min-width: 0; }
+    .tm-vs-name { font-size: 1.3rem; font-weight: 800; }
+    .tm-vs-slogan { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .tm-vs-cnt { font-size: 0.8rem; color: var(--text-muted); margin-top: 6px; }
+    .tm-vs-cnt b { color: var(--gold); font-size: 1rem; }
+    .tm-vs-mid { flex: none; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+    .tm-vs-mid span {
+        font-size: 1.5rem; font-weight: 900; font-style: italic; color: var(--gold);
+        text-shadow: 0 0 18px rgba(243, 205, 116, 0.45);
+    }
+    .tm-team-logo { width: 30px; height: 30px; object-fit: contain; vertical-align: -6px; margin-right: 8px; border-radius: 7px; background: rgba(0, 0, 0, 0.25); }
+    .tm-team-slogan { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    @media (max-width: 720px) {
+        .tm-vs { flex-direction: column; gap: 10px; }
+        .tm-vs-side, .tm-vs-side:last-child { flex-direction: row; text-align: left; }
+        .tm-vs-logo { width: 76px; height: 76px; }
+    }
+
+    .tm-sec { margin-top: 30px; }
+    .tm-sec-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tm-sec-head h2 { font-size: 18px; margin: 0; }
+    .tm-hint { color: var(--text-muted); font-size: 12.5px; }
+
+    .tm-empty { color: var(--text-muted); font-size: 13.5px; line-height: 1.9; background: var(--card); border: 1px dashed var(--border); border-radius: 12px; padding: 18px; }
+
+    /* 尚未建队：醒目引导卡（否则整页只剩几个空标题，看着像坏了） */
+    .tm-setup {
+        margin-top: 20px; border-radius: 16px; padding: 20px 22px;
+        border: 1px solid rgba(243, 205, 116, 0.55);
+        background:
+            radial-gradient(560px 200px at 12% 0%, rgba(155, 108, 248, 0.28), transparent 62%),
+            radial-gradient(560px 200px at 88% 100%, rgba(243, 205, 116, 0.20), transparent 62%),
+            var(--card);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .tm-setup h2 { margin: 0 0 8px; font-size: 19px; color: var(--gold); }
+    .tm-setup p { margin: 0 0 6px; color: var(--text); font-size: 13.5px; line-height: 1.9; }
+    .tm-setup .tm-hint { display: block; margin-top: 4px; }
+    .tm-setup-ops { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+    .tm-setup-ops .tm-btn { padding: 10px 22px; font-weight: 700; }
+
+    /* 阵营战况 */
+    .tm-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 720px) { .tm-teams { grid-template-columns: 1fr; } }
+    .tm-team { border: 1px solid var(--border); border-radius: 14px; background: var(--card); padding: 16px; }
+    .tm-team.a { border-top: 3px solid #9b6cf8; }
+    .tm-team.b { border-top: 3px solid var(--gold); }
+    .tm-team-head { display: flex; align-items: baseline; justify-content: space-between; }
+    .tm-team-name { font-weight: 700; font-size: 16px; }
+    .tm-team-num { font-size: 26px; font-weight: 800; color: #b795ff; }
+    .tm-team.b .tm-team-num { color: var(--gold); }
+    .tm-team-num small { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+    .tm-team-meta { color: var(--text-muted); font-size: 12.5px; margin: 6px 0 12px; }
+    .tm-members { display: flex; flex-wrap: wrap; gap: 6px; max-height: 260px; overflow: auto; }
+    .tm-p { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text); background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; cursor: copy; }
+    .tm-p.out { color: #7b7096; text-decoration: line-through; }
+    /* 成员名右侧的移除按钮（仅主办方可见） */
+    .tm-del {
+        font-family: inherit; font-size: 11px; line-height: 1; cursor: pointer;
+        color: #ef6b6b; background: rgba(239,107,107,0.1); border: 1px solid rgba(239,107,107,0.45);
+        border-radius: 999px; width: 16px; height: 16px; padding: 0;
+        display: inline-flex; align-items: center; justify-content: center;
+    }
+    .tm-del:hover { background: rgba(239,107,107,0.28); color: #fff; }
+    /* 「加入阵营」候选：输入即筛、点选填入（取代 datalist —— 手机上点开会把全部名单铺成一长条） */
+    .tm-cand {
+        display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+        max-height: 190px; overflow: auto; margin: -2px 0 10px;
+        padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px;
+        background: rgba(255, 255, 255, 0.03);
+    }
+    .tm-cand-tip { color: var(--text-muted); font-size: 12px; width: 100%; }
+    .tm-cand-btn {
+        font-family: inherit; font-size: 12px; line-height: 1.5; cursor: pointer;
+        color: var(--text); background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px;
+    }
+    .tm-cand-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+    /* 本轮对阵：一行一场（未结束在前、已结束收起），状态与进度一眼可见 */
+    .tm-msum { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 12px 14px; margin-bottom: 12px; }
+    .tm-msum-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+    .tm-msum-title { font-weight: 700; color: var(--gold); }
+    .tm-msum-num { margin-left: auto; color: var(--text-muted); }
+    .tm-msum-num .ok { color: #74d99a; font-weight: 700; }
+    .tm-msum-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.07); margin-top: 10px; overflow: hidden; }
+    .tm-msum-bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #9b6cf8, #74d99a); transition: width .3s; }
+    .tm-mlist { display: flex; flex-direction: column; gap: 8px; }
+    .tm-hide-done .tm-mrow.done { display: none; }
+    .tm-mrow {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        border: 1px solid var(--border); border-left: 3px solid rgba(255,255,255,0.18);
+        border-radius: 10px; background: var(--card); padding: 9px 12px; font-size: 13.5px;
+    }
+    .tm-mrow.idle { border-left-color: #7b7096; }
+    .tm-mrow.wait { border-left-color: var(--gold); }
+    .tm-mrow.bad { border-left-color: #ef6b6b; }
+    .tm-mrow.done { border-left-color: #74d99a; background: rgba(116,217,154,0.05); }
+    .tm-mid { flex-shrink: 0; min-width: 42px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .tm-mnames { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+    .tm-mnames b { flex: 0 1 auto; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+    .tm-mnames b.a { text-align: left; }
+    .tm-mnames b.b { text-align: right; }
+    .tm-mnames b.win { color: #74d99a; }
+    .tm-mnames b.lose { color: #7b7096; text-decoration: line-through; }
+    .tm-mvs { flex-shrink: 0; width: 52px; text-align: center; font-style: normal; font-weight: 700; color: var(--text-muted); }
+    .tm-mrow.done .tm-mvs { color: var(--gold); }
+    .tm-mst { flex-shrink: 0; margin-left: auto; font-size: 11.5px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; }
+    .tm-mst.wait { color: var(--gold); border-color: var(--gold-dim); background: rgba(243,205,116,0.09); }
+    .tm-mst.bad { color: #ef6b6b; border-color: rgba(239,107,107,0.5); background: rgba(239,107,107,0.1); }
+    .tm-mst.done { color: #74d99a; border-color: rgba(116,217,154,0.5); background: rgba(116,217,154,0.1); }
+    .tm-mops { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; }
+    .tm-mops .tm-mini { padding: 3px 10px; font-size: 11.5px; }
+    .tm-mops .js-reopen { color: #ef6b6b; border-color: rgba(239,107,107,0.5); background: rgba(239,107,107,0.08); }
+    /* 「撤销这场」/「撤销本轮未开打的场次」：删除类操作统一红色调 */
+    .tm-mops .js-clear-match, .tm-msum .js-clear-round { color: #ef6b6b; border-color: rgba(239,107,107,0.5); background: rgba(239,107,107,0.08); }
+    .tm-msum .js-clear-round { margin-left: 8px; }
+    .tm-mops .js-reopen:hover { background: rgba(239,107,107,0.24); }
+    /* 窄屏：M号 + 状态一行，对阵一行，按钮一行 —— 名字宁可换行也不挤成竖排 */
+    @media (max-width: 640px) {
+        .tm-msum-num { margin-left: 0; }
+        .tm-mid { order: 1; }
+        .tm-mst { order: 2; margin-left: auto; }
+        .tm-mnames { order: 3; flex-basis: 100%; }
+        .tm-mnames b { flex: 1; }
+        .tm-mops { order: 4; flex-basis: 100%; justify-content: flex-end; }
+    }
+    .tm-ops { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .tm-mini {
+        font-size: 12px; color: var(--gold); background: rgba(243,205,116,0.08);
+        border: 1px solid var(--gold-dim); border-radius: 999px; padding: 4px 12px; cursor: pointer;
+    }
+    .tm-mini:hover { background: rgba(243,205,116,0.2); }
+
+    /* 完整赛程（只有往轮才显示）：每轮一列紧凑行，列内滚动 */
+    .tm-all { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 10px; align-items: flex-start; }
+    .tm-round-col { min-width: 300px; flex-shrink: 0; }
+    .tm-round-title { font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 8px; }
+    .tm-round-title small { color: var(--text-muted); font-weight: 400; margin-left: 6px; }
+    .tm-round-rows { max-height: 420px; overflow-y: auto; padding-right: 4px; }
+    .tm-cell {
+        display: flex; align-items: center; gap: 8px; font-size: 12px;
+        border: 1px solid var(--border); border-radius: 8px; background: var(--card);
+        padding: 5px 9px; margin-bottom: 5px;
+    }
+    .tm-cell.done { background: rgba(116,217,154,0.05); }
+    .tm-cell-id { flex-shrink: 0; min-width: 34px; font-size: 11px; color: var(--text-muted); }
+    .tm-cell-p { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tm-cell-p.a { text-align: left; }
+    .tm-cell-p.b { text-align: right; }
+    .tm-cell-p.win { color: #74d99a; font-weight: 700; }
+    .tm-cell-p.lose { color: #7b7096; text-decoration: line-through; }
+    .tm-cell-s { flex-shrink: 0; font-size: 11.5px; font-weight: 700; color: var(--gold); }
+
+    /* 我的对战 */
+    .tm-me-top { font-size: 13.5px; margin-bottom: 10px; }
+    .tm-me-top .ok { color: #74d99a; font-weight: 700; }
+    .tm-me-top .bad { color: #ef6b6b; font-weight: 700; }
+    .tm-me-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid var(--border); border-left: 3px solid var(--gold-dim); border-radius: 10px; background: var(--card); padding: 10px 12px; margin-bottom: 8px; font-size: 13px; }
+    .tm-me-round { color: var(--gold); font-weight: 700; }
+    .tm-me-score { color: var(--gold); font-weight: 700; margin-left: auto; }
+    .tm-me-st { color: var(--text-muted); font-size: 12px; }
+
+    /* 我的对战：比分上报区 */
+    .tm-report-line { width: 100%; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+    .tm-report-line .tm-mini { padding: 4px 12px; }
+    .tm-report-box { width: 100%; margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 10px; }
+    .tm-report-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tm-score-opt {
+        display: inline-flex; align-items: baseline; gap: 6px; cursor: pointer;
+        font-family: inherit; font-size: 13px; font-weight: 700; color: var(--text);
+        background: rgba(243, 205, 116, 0.07); border: 1px solid var(--gold-dim);
+        border-radius: 999px; padding: 6px 14px;
+    }
+    .tm-score-opt small { font-size: 11.5px; font-weight: 400; color: var(--text-muted); }
+    .tm-score-opt:hover { background: rgba(243, 205, 116, 0.22); color: var(--gold); }
+
+    /* 可折叠区块：本轮对阵 / 完整赛程（默认收起，避免一屏铺满） */
+    .tm-fold { border: 1px solid var(--border); border-radius: 14px; background: var(--card); padding: 14px 18px; }
+    .tm-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .tm-fold > summary::-webkit-details-marker { display: none; }
+    .tm-fold-title { font-size: 18px; font-weight: 700; display: inline-flex; align-items: baseline; gap: 8px; }
+    .tm-fold-title::before { content: '▸'; color: var(--gold); font-size: 15px; }
+    .tm-fold[open] .tm-fold-title::before { content: '▾'; }
+    .tm-fold[open] > summary { margin-bottom: 4px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+
+    /* 查对手 */
+    .tm-search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .tm-search-row input { flex: 1; min-width: 220px; }
+    .tm-sr { border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 12px 14px; margin-top: 10px; }
+    .tm-sr-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .tm-tag { font-size: 11.5px; color: var(--gold); background: rgba(243,205,116,0.1); border: 1px solid var(--gold-dim); border-radius: 999px; padding: 2px 10px; }
+    .tm-sr-body { margin-top: 6px; font-size: 13px; color: var(--text-muted); line-height: 1.8; }
+    .gold { color: var(--gold); font-weight: 700; }
+
+    /* 本轮匹配（限时匹配 / 抽签 / 补选） */
+    .tm-phasebar {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        border-radius: 12px; padding: 12px 16px; background: var(--card);
+        border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .tm-phasebar.win { border-left: 4px solid var(--gold); }
+    .tm-phasebar.re { border-left: 4px solid #9b6cf8; }
+    .tm-phasebar.done { border-left: 4px solid var(--green); }
+    .tm-phase-name { font-weight: 700; }
+    .tm-cd {
+        font-family: ui-monospace, Consolas, monospace; font-size: 1.3rem; font-weight: 800;
+        color: var(--gold); letter-spacing: 1px;
+    }
+    .tm-match-meta { font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px; }
+    .tm-warn {
+        border: 1px solid rgba(243, 205, 116, 0.4); background: rgba(243, 205, 116, 0.08);
+        color: var(--gold); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; margin-bottom: 12px;
+    }
+    .tm-pick { border: 1px dashed var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .tm-pick-cur { font-size: 13px; margin-bottom: 10px; }
+    .tm-pick-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tm-pick-btn {
+        font-size: 12.5px; color: var(--text); background: var(--card); border: 1px solid var(--border);
+        border-radius: 999px; padding: 6px 14px; cursor: pointer; transition: all 0.15s;
+    }
+    .tm-pick-btn:hover { border-color: var(--gold-dim); }
+    .tm-pick-btn.on { border-color: var(--gold); background: rgba(243, 205, 116, 0.16); color: var(--gold); font-weight: 700; }
+    .tm-sub-title { font-size: 12.5px; font-weight: 700; color: var(--gold); margin: 14px 0 8px; }
+    .tm-chal { display: flex; gap: 10px; align-items: baseline; border-bottom: 1px dashed var(--border); padding: 7px 0; font-size: 12.5px; }
+    .tm-chal:last-child { border-bottom: none; }
+    .tm-chal-t { flex: none; min-width: 120px; font-weight: 700; }
+    .tm-chal-b { color: var(--text-muted); }
+    .tm-inline { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* 出战名单（点兵点将 / 自告奋勇） */
+    .tm-lu-bar {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        border: 1px solid var(--border); border-left: 3px solid var(--gold);
+        border-radius: 12px; background: var(--card); padding: 12px 14px; margin-bottom: 12px; font-size: 13px;
+    }
+    .tm-lu-bar .ok { color: #74d99a; font-weight: 700; }
+    .tm-lu-bar .wait { color: var(--gold); font-weight: 700; }
+    .tm-lu-bar .tm-btn { margin-left: auto; }
+    .tm-lu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 720px) { .tm-lu-grid { grid-template-columns: 1fr; } }
+    .tm-lu-col { border: 1px solid var(--border); border-radius: 14px; background: var(--card); padding: 14px; }
+    .tm-lu-col.a { border-top: 3px solid #9b6cf8; }
+    .tm-lu-col.b { border-top: 3px solid var(--gold); }
+    .tm-lu-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .tm-lu-name { font-weight: 700; font-size: 15px; }
+    .tm-lu-cnt { font-size: 12.5px; color: var(--text-muted); }
+    .tm-lu-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .tm-lu-p {
+        display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+        font-size: 12px; color: var(--gold); background: rgba(243,205,116,0.09);
+        border: 1px solid var(--gold-dim); border-radius: 999px; padding: 3px 9px;
+    }
+    .tm-lu-nm { overflow-wrap: anywhere; }
+    .tm-lu-p.me { color: #c4a6ff; border-color: rgba(155,108,248,0.6); background: rgba(155,108,248,0.16); }
+    /* 前面轮次还没打完 → 这一轮先排不上（报名可以，生成时跳过） */
+    .tm-lu-p.wait { color: #e8a33d; border-color: rgba(232,163,61,0.55); background: rgba(232,163,61,0.10); }
+    .tm-lu-cnt .wait, .tm-lu-logrow .wait { color: #e8a33d; }
+    .tm-cand-btn.wait { color: #e8a33d; border-color: rgba(232,163,61,0.4); }
+    .tm-cand-btn.wait small { color: #e8a33d; opacity: .85; margin-left: 4px; font-size: 10.5px; }
+    .tm-lu-by { color: var(--text-muted); font-size: 10.5px; }
+    .tm-lu-ops { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tm-lu-fold { margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 8px; }
+    .tm-lu-fold > summary { cursor: pointer; list-style: none; font-size: 12.5px; font-weight: 700; color: var(--gold); }
+    .tm-lu-fold > summary::-webkit-details-marker { display: none; }
+    .tm-lu-fold > summary::before { content: '▸ '; }
+    .tm-lu-fold[open] > summary::before { content: '▾ '; }
+    .tm-lu-cand {
+        display: flex; flex-wrap: wrap; gap: 6px; max-height: 150px; overflow: auto;
+        margin-top: 8px; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 10px;
+    }
+    .tm-lu-cand .tm-cand-tip { color: var(--text-muted); font-size: 12px; }
+    .tm-lu-logrow { font-size: 12px; color: var(--text-muted); line-height: 1.9; }
+
+    /* 本轮对阵的筛选条（轮次 / 状态 / 只看某位选手） */
+    .tm-rf { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+    .tm-rf-lb { font-size: 12px; color: var(--text-muted); }
+    .tm-rf-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tm-rf-chip {
+        font: inherit; font-size: 12.5px; line-height: 1.6; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 6px; color: var(--text);
+        background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+        border-radius: 999px; padding: 4px 11px;
+    }
+    .tm-rf-chip small { font-size: 11px; color: var(--text-muted); }
+    .tm-rf-chip i { font-style: normal; font-size: 10.5px; color: var(--text-muted); }
+    .tm-rf-chip.todo small { color: var(--gold); }
+    .tm-rf-chip.on { border-color: var(--gold); color: var(--gold); background: rgba(243,205,116,0.12); }
+    .tm-rf-chip.on small, .tm-rf-chip.on i { color: var(--gold); }
+    .tm-rf-chip.sm { padding: 3px 10px; font-size: 12px; }
+    .tm-rf-q { width: auto; min-width: 190px; flex: 1 1 190px; padding: 6px 10px; font-size: 13px; border-radius: 10px; }
+    @media (max-width: 720px) { .tm-rf-q { flex: 1 1 100%; } }
+
+    /* 击败榜 */
+    .tm-bt-sum {
+        display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+        border: 1px solid var(--border); border-radius: 12px; background: var(--card);
+        padding: 12px 16px; margin-bottom: 12px; font-size: 13px;
+    }
+    .tm-bt-side { font-weight: 700; }
+    .tm-bt-side b { font-size: 22px; color: var(--gold); }
+    .tm-bt-vs { color: var(--text-muted); font-size: 12px; }
+    .tm-bt-list { display: flex; flex-direction: column; gap: 6px; }
+    .tm-bt-row {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        border: 1px solid var(--border); border-left: 3px solid var(--border);
+        border-radius: 10px; background: var(--card); padding: 8px 12px; font-size: 13px;
+    }
+    .tm-bt-row.sidea { border-left-color: #9b6cf8; }
+    .tm-bt-row.sideb { border-left-color: var(--gold); }
+    .tm-bt-row.top { background: rgba(243,205,116,0.07); }
+    .tm-bt-row.out .tm-bt-name { color: #7b7096; }
+    .tm-bt-rank { flex: none; min-width: 32px; text-align: center; font-weight: 800; color: var(--gold); }
+    .tm-bt-name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+    .tm-beat-chip { font-style: normal; font-size: 10.5px; color: var(--gold); background: rgba(243,205,116,0.14); border-radius: 999px; padding: 1px 7px; margin-left: 5px; white-space: nowrap; }
+    .tm-bt-side { flex: none; font-size: 11.5px; color: var(--text-muted); }
+    .tm-bt-rec { flex: none; font-size: 11.5px; color: var(--text-muted); }
+    .tm-bt-beats { padding: 4px 4px 8px 42px; font-size: 12.5px; color: var(--text-muted); line-height: 1.9; }
+    .tm-bt-beats b { color: #74d99a; font-weight: 600; }
+    .tm-bt-more { display: flex; justify-content: center; margin-top: 10px; }
+
+    /* 主办方操作台 */
+    .tm-admin { border: 1px solid rgba(243,205,116,0.35); background: rgba(243,205,116,0.05); border-radius: 14px; padding: 18px; }
+    .tm-admin .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .tm-admin label { font-size: 12.5px; color: var(--text-muted); }
+    .tm-admin textarea { width: 100%; min-height: 130px; box-sizing: border-box; }
+    .tm-admin .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 720px) { .tm-admin .two { grid-template-columns: 1fr; } }
+    .tm-btn { font-size: 13px; border-radius: 999px; padding: 8px 18px; cursor: pointer; border: 1px solid var(--gold-dim); background: rgba(243,205,116,0.1); color: var(--gold); }
+    .tm-btn:hover { background: rgba(243,205,116,0.22); }
+    .tm-btn.ghost { border-color: var(--border); color: var(--text); background: var(--card); }
+    .tm-btn.danger { border-color: rgba(239,107,107,0.5); color: #ef6b6b; background: rgba(239,107,107,0.08); }
+</style>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body class="pg-team">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<div id="bg" aria-hidden="true"></div>
+
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a class="active" href="tournaments.html">赛事中心</a></li>
+        <li><a href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a href="hall.html">名人堂</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main id="main">
+<div id="tm-wrap">
+    <div id="tm-head"></div>
+
+    <!-- 尚未建队时的醒目引导（建队后自动隐藏） -->
+    <div id="tm-setup" hidden></div>
+
+    <!-- 查对手 -->
+    <section class="tm-sec" id="tm-sec-search">
+        <div class="tm-sec-head">
+            <h2>🔍 查我的对手</h2>
+            <span class="tm-hint">输入自己的昵称或战网 ID，立即看到本轮对手，查询结果可<b>一键复制对手昵称</b>；全部对局在下方「📋 本轮对阵 / 完整赛程对阵」（点击展开）</span>
+        </div>
+        <div class="tm-search-row">
+            <input class="tg-input" id="tm-search" type="search" placeholder="输入昵称或战网 ID，如：雾都丨某某#1234">
+            <button class="tm-btn" id="tm-search-btn" type="button">查询</button>
+        </div>
+        <div id="tm-search-result"></div>
+    </section>
+
+    <!-- 我的对战 -->
+    <section class="tm-sec" id="tm-sec-me">
+        <div class="tm-sec-head"><h2>我的对战</h2></div>
+        <div id="tm-me"></div>
+    </section>
+
+    <!-- 本轮出战名单（点兵点将 / 自告奋勇）：谁进名单谁上场，没进的在场选手本轮轮空 -->
+    <section class="tm-sec" id="tm-sec-lineup">
+        <div class="tm-sec-head">
+            <h2>⚔ 出战名单</h2>
+            <span class="tm-hint">自己报名、也可以帮队友报名（主办方还能点名）—— <b>谁进名单谁上场</b>，
+                没进名单的在场选手本轮轮空（不淘汰、不算输）；本轮还没打完也能先把下一轮名单攒起来。<br>
+                <b>前面轮次还有没打完的选手会先跳过</b>（打完那一刻自动算进来）—— 免得他输了被淘汰、那一场白排</span>
+        </div>
+        <div id="tm-lineup"></div>
+    </section>
+
+    <!-- 本轮匹配（限时匹配 / 抽签 / 补选） -->
+    <section class="tm-sec" id="tm-match-sec">
+        <div class="tm-sec-head">
+            <h2>本轮匹配</h2>
+            <span class="tm-hint">主匹配窗口内可随时改选；多人抢同一对手则抽签；落选者进入补选（先到先得）</span>
+        </div>
+        <div id="tm-match"></div>
+    </section>
+
+    <!-- 阵营战况 -->
+    <section class="tm-sec" id="tm-sec-teams">
+        <div class="tm-sec-head"><h2>阵营战况</h2><span class="tm-hint">剩余人数较少的一方获得下一轮「单挑权」</span></div>
+        <div class="tm-teams" id="tm-teams"></div>
+    </section>
+
+    <!-- 击败榜：每人「已击败的对手数」+ 排名（可展开看他击败过谁） -->
+    <section class="tm-sec" id="tm-sec-beats">
+        <div class="tm-sec-head">
+            <h2>🏆 击败榜</h2>
+            <span class="tm-hint">每击败一名对手 +1（战败即离场）· 同分时出场更少的排前面 · 点名字可看他击败过谁</span>
+        </div>
+        <div id="tm-beats"></div>
+    </section>
+
+    <!-- 本轮对阵 + 全部赛程（默认收起，点标题展开，避免一屏铺满） -->
+    <section class="tm-sec" id="tm-sec-round">
+        <details class="tm-fold">
+            <summary>
+                <span class="tm-fold-title">📋 本轮对阵</span>
+                <span class="tm-hint">可<b>按轮次切换</b>（一次只看一轮，不用往下翻）· 可按「未打完 / 已结束 / 争议」筛 ·
+                    可用昵称找人 · 已排好的后续轮次同样能直接开打 · 每 20 秒自动刷新</span>
+            </summary>
+            <div class="tm-sec-head" style="margin:16px 0 12px"><h2>本轮对阵</h2><span class="tm-hint">M 号 = 场次号 · ✔ 已结束 / ⚠ 争议 / 待开赛 一眼可辨 ·
+                「已排好，可直接开打」的轮次不用等前面打完，两边在「我的对战」上报比分即可</span></div>
+            <div id="tm-round"></div>
+            <!-- 完整赛程对阵：单独一个「点开才看」的折叠块，平时不占屏 -->
+            <details class="tm-fold" id="tm-all-fold" style="margin-top:18px">
+                <summary>
+                    <span class="tm-fold-title">🗂 完整赛程对阵</span>
+                    <span class="tm-hint">点开查看每一轮的完整对阵（每轮一列，列内可上下滚动）</span>
+                </summary>
+                <div class="tm-sec-head" id="tm-all-head" style="margin:14px 0 12px"><h2>完整赛程对阵</h2><span class="tm-hint">每轮一列 · 列内可上下滚动</span></div>
+                <div class="tm-all" id="tm-all"></div>
+            </details>
+        </details>
+    </section>
+
+    <!-- 主办方操作台 -->
+    <section class="tm-sec" id="tm-admin-panel" style="display:none">
+        <div class="tm-sec-head"><h2>⚙ 主办方操作台</h2><span class="tm-hint" id="tm-admin-info"></span></div>
+        <div class="tm-admin">
+            <div class="two">
+                <div>
+                    <label>A 队名称</label>
+                    <input class="tg-input" id="tm-name-a" value="雾都">
+                </div>
+                <div>
+                    <label>B 队名称</label>
+                    <input class="tg-input" id="tm-name-b" value="啤酒屋">
+                </div>
+            </div>
+            <div class="row" style="margin-top:12px">
+                <label>单场赛制（双职业征服建议 BO3）</label>
+                <input class="tg-input" id="tm-bo" type="number" min="1" step="2" value="3" style="width:90px">
+            </div>
+            <div class="two">
+                <div>
+                    <label>A 队名单（每行一个：昵称或战网 ID）</label>
+                    <textarea class="tg-input" id="tm-list-a" placeholder="雾都丨某某#1234&#10;雾都丨某某2#5678"></textarea>
+                </div>
+                <div>
+                    <label>B 队名单（每行一个）</label>
+                    <textarea class="tg-input" id="tm-list-b" placeholder="啤酒屋丨某某#1234&#10;啤酒屋丨某某2#5678"></textarea>
+                </div>
+            </div>
+            <div class="row" style="margin-top:12px">
+                <button class="tm-btn" id="tm-init" type="button">建队并生成首轮阵营战</button>
+                <button class="tm-btn ghost" id="tm-init-from-players" type="button">从报名名单平均分队</button>
+            </div>
+            <!-- 开赛后补人 / 减人：不动已有对阵；这一行在窄屏会自动换行，不会把页面撑长 -->
+            <div class="row" style="flex-wrap:wrap;gap:8px;align-items:center">
+                <span style="color:var(--gold);font-weight:700;font-size:12.5px">阵营名单调整</span>
+                <select class="tg-input" id="tm-add-side" style="width:auto;min-width:130px;flex:1 1 130px">
+                    <option value="A">加入 A 队</option>
+                    <option value="B">加入 B 队</option>
+                </select>
+                <input class="tg-input" id="tm-add-name" autocomplete="off" placeholder="输入昵称 / 战网 ID 几个字，下面点选"
+                    style="width:auto;min-width:200px;flex:2 1 200px">
+                <label class="tm-inline"><input type="checkbox" id="tm-add-pair"> 立刻给他排一场本轮对阵</label>
+                <button class="tm-btn" id="tm-add-btn" type="button">＋ 加入阵营</button>
+            </div>
+            <!-- 候选列表：输入即筛（最多列 30 个，超出用「完整昵称」精确填） -->
+            <div class="tm-cand" id="tm-add-cand" hidden></div>
+            <p class="tm-hint" style="margin:-4px 0 10px">
+                补进来的人默认<b>本轮轮空</b>、下一轮起正常参与「点人 / 自动配对」；勾上「立刻排一场」会随机配一名对方阵营本轮还没对局的选手。
+                减人请到下方「阵营战况」里点成员名字右边的 <b>✕</b>（他未结束的对局会判对手轮空晋级，已确认的历史场次不受影响）。
+            </p>
+            <div class="row">
+                <button class="tm-btn ghost" id="tm-auto" type="button">本轮自动配对（人数相等时）</button>
+                <button class="tm-btn ghost" id="tm-settle" type="button">结算并结束赛事（判胜负）</button>
+                <button class="tm-btn ghost" id="tm-selftest" type="button">算法自测</button>
+                <button class="tm-btn danger" id="tm-reset" type="button">清空阵营战数据</button>
+            </div>
+            <div class="row">
+                <button class="tm-btn ghost" id="tm-settle-window" type="button">提前结算主匹配（立即抽签）</button>
+                <button class="tm-btn ghost" id="tm-end-repick" type="button">提前结束补选</button>
+            </div>
+            <div class="row">
+                <label>主匹配（分钟）</label>
+                <input class="tg-input" id="tm-window-min" type="number" min="1" max="720" value="60" style="width:100px">
+                <label>补选（分钟）</label>
+                <input class="tg-input" id="tm-repick-min" type="number" min="1" max="720" value="30" style="width:100px">
+                <label class="tm-inline"><input type="checkbox" id="tm-public-pick" checked> 挑战关系公开</label>
+                <label class="tm-inline"><input type="checkbox" id="tm-auto-assign" checked> 超时随机分配</label>
+                <button class="tm-btn" id="tm-cfg-save" type="button">保存参数</button>
+            </div>
+            <div class="row" style="flex-wrap:wrap;gap:8px">
+                <select class="tg-input" id="tm-force-round" style="width:auto;min-width:170px" title="这一场排到第几轮"></select>
+                <select class="tg-input" id="tm-force-a" style="width:190px"></select>
+                <span style="color:var(--gold);font-weight:700">VS</span>
+                <select class="tg-input" id="tm-force-b" style="width:190px"></select>
+                <button class="tm-btn" id="tm-force-do" type="button">手动指定为一场对局</button>
+            </div>
+            <p class="tm-hint" style="margin-top:-2px">
+                「手动指定」= 你自己点两个人配一场。左边「排到哪一轮」默认就是<b>你现在正在排的那一轮</b>：
+                第 2 轮已经排过几场，就继续往<b>第 2 轮</b>加（也可以选「新的一轮」提前约后面）。
+                <b>前面轮次还没打完的人排不进去</b>（可能输掉被淘汰）—— 选人下拉里会标「第N轮未打完」，等他们出结果再排。
+            </p>
+            <p class="tm-hint">
+                流程：① 建队（可手动填两队名单，或从本赛事已通过的报名名单平均分队）→ 系统自动生成首轮「全员互相交战」对阵；
+                ② 各场打完由选手上报比分（或主办方在本轮对阵里直接判定胜负），负者淘汰；
+                ③ 一轮全部结束后自动进入下一轮 —— 由剩余人数较少的一方在「本轮对阵」区域发起单挑（也可由主办方代为指定）；
+                ④ 一方全员出局自动结束；到 9/29 仍双方有剩余时点「按截止日结算」。
+            </p>
+            <p class="tm-hint">
+                ⑤ 想少打几场、谁想上谁上：用页面上方的「<b>⚔ 出战名单</b>」—— 队员自己报名（也能帮队友报名）、主办方点名，
+                凑好后点「按名单生成」立刻开打；<b>没进名单的在场选手本轮轮空</b>（不淘汰、不算输），本轮还没打完也能先把下一轮名单攒起来。
+            </p>
+        </div>
+    </section>
+
+    <p class="tm-hint" style="margin-top:30px">
+        <a href="tournaments.html">赛事中心</a> · <a href="tournament.html" id="tm-detail-link">赛事详情</a> ·
+        <a href="tournament-admin.html">主办方后台</a>
+    </p>
+</div>
+</main>
+
+<footer id="footer">
+    <p>双战队阵营战 · 规则：首轮双方全员互相交战，战败即个人淘汰；之后每轮由人数较少一方获得单挑权，指定对方阵营对手 1v1，未被选中者轮空，直至一方全员出局。</p>
+</footer>
+
+<div class="tg-toast" id="toast" hidden></div>
+
+<script src="js/team.js?v=20260926a"></script>
+<script src="js/main.js?v=20260911a"></script>
+<script>
+    (function () {
+        var m = location.search.match(/[?&]e=([^&]+)/);
+        var q = m ? '?e=' + encodeURIComponent(decodeURIComponent(m[1])) : '';
+        var a = document.getElementById('tm-detail-link');
+        if (a) a.href = 'tournament.html' + q;
+        var b = document.querySelector('a[data-event-href]');
+        if (b) b.href = b.getAttribute('data-event-href') + '.html' + q;
+    })();
+</script>
+<script src="js/bgm.js?v=20260923"></script>
+<script src="js/nav.js?v=20261010c"></script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="炉石传说民间赛事平台：第七届清风杯等赛事在线报名、随机抽签对阵、比分上报与战报发布，全程 B 站直播。另有标准模式随从评分排行、费用段对比与社区加分投票。炉石卡牌站 · BEER HOUSE 荣誉出品。">
+<meta name="keywords" content="炉石传说,炉石赛事,炉石比赛,清风杯,炉石直播,民间赛事,炉石卡牌站,随从评分,炉石对阵表,征服赛制">
+<meta property="og:type" content="website">
+<meta property="og:title" content="炉石卡牌站 · 炉石传说民间赛事平台（报名 / 对阵 / 直播）">
+<meta property="og:description" content="第七届清风杯（10 月 1 日开赛 · 标准模式征服赛制 · 每月一届）报名、对阵与战报平台。">
+<meta property="og:url" content="https://aireasoning.br001.cn/">
+<title>炉石卡牌站 · 炉石民间赛事平台（清风杯报名对阵）| 随从评分</title>
+<link rel="stylesheet" href="css/style.css?v=20260922f">
+<link rel="stylesheet" href="css/world.css?v=20260910g">
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div id="bg" aria-hidden="true"></div>
+
+<!-- ======== 导航 ======== -->
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="tournaments.html">赛事中心</a></li>
+        <li><a href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a href="hall.html">名人堂</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main id="main">
+
+    <!-- ======== HERO ======== -->
+    <section id="hero">
+        <div>
+            <p class="hero-kicker">HEARTHSTONE HUB · EVENTS</p>
+            <h1 class="hero-title">炉石卡牌站</h1>
+            <p class="hero-sub">多届民间赛事平台 · 标准模式随从评分 · 费用段对比 · 社区加分投票</p>
+            <div class="hero-cta">
+                <a class="hero-btn primary" href="tournaments.html">🏆 浏览全部赛事</a>
+                <a class="hero-btn" href="cards.html">🃏 随从评分排行</a>
+                <a class="hero-btn" href="cost-compare.html">📊 费用段对比</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======== 小程序入口提示 ======== -->
+    <section class="section" id="mp-promo">
+        <div class="container">
+            <div class="panel" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+                <p style="margin:0;line-height:1.9;color:var(--text)">
+                    📱 微信搜索小程序<b style="color:var(--gold)">「一起来炉」</b>，即可与本站共享账号数据 —— 报名、对阵、比分实时同步。
+                </p>
+                <a class="hero-btn primary" href="profile.html#mp-bind" style="white-space:nowrap">一键生成绑定码 →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======== 赛事通告横幅（有安排中的赛事时自动显示） ======== -->
+    <section class="section" id="home-banner" hidden>
+        <div class="container">
+            <div id="home-banner-box"></div>
+        </div>
+    </section>
+
+    <!-- ======== 世界冠军赛完整对阵图（数据由 api/world.php 抓取，点击场次跳原站详情） ======== -->
+    <section class="section" id="world-sec" hidden>
+        <div class="container">
+            <p class="sec-label">WORLD CHAMPIONSHIP</p>
+            <h2 class="sec-title" id="wd-title">炉石传说世界冠军赛 · 战况追踪</h2>
+            <div class="panel">
+                <div class="wd-topbar" id="wd-meta">
+                    <div class="wd-badges"><span class="wd-badge">正在加载世界冠军赛战况…</span></div>
+                </div>
+                <div id="wd-body">
+                    <p class="wd-err">正在获取完整赛程对阵…</p>
+                </div>
+            </div>
+
+            <!-- ======== 卡组形态数据统计（职业出场 / 形态数量，紧凑小面板） ======== -->
+            <div class="panel wd-stat" id="wd-deck" hidden></div>
+        </div>
+    </section>
+
+    <!-- ======== 访问统计 ======== -->
+    <section class="section" id="visit-sec">
+        <div class="container">
+            <p class="sec-label">VISITS</p>
+            <h2 class="sec-title">站点访问统计</h2>
+            <div class="panel">
+                <div class="stats-grid" id="visit-stats">
+                    <div class="stat-box">
+                        <span class="stat-num" id="v-total">—</span>
+                        <span class="stat-desc">👁 累计访问量</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-num blue" id="v-today">—</span>
+                        <span class="stat-desc">📈 今日访问</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-num green" id="v-today-uv">—</span>
+                        <span class="stat-desc">🙋 今日访客</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-num" id="v-uv">—</span>
+                        <span class="stat-desc">👥 累计访客</span>
+                    </div>
+                </div>
+                <div class="visit-chart" id="visit-chart">
+                    <div class="loading-tip">正在加载访问数据…</div>
+                </div>
+                <p class="visit-note" id="visit-note">加载中…</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======== 功能入口 ======== -->
+    <section class="section">
+        <div class="container">
+            <p class="sec-label">FEATURES</p>
+            <h2 class="sec-title">功能模块</h2>
+            <div class="entry-grid">
+                <a class="entry-card" href="tournaments.html">
+                    <span class="entry-icon">🏆</span>
+                    <h3>赛事中心 · 报名参赛</h3>
+                    <p>一站举办多场比赛：一个账号可报名任意赛事（填写战网 ID）。系统随机抽签生成对阵，双方分别上报战绩、自动核对一致后通过；争议场次由主办方仲裁，支持自愿赞助与到账公示。</p>
+                    <span class="entry-more">浏览全部赛事 →</span>
+                </a>
+                <a class="entry-card" href="cards.html">
+                    <span class="entry-icon">🃏</span>
+                    <h3>随从评分排行</h3>
+                    <p>按费用 / 职业 / 关键词筛选全部随从，按综合分降序排行，支持搜索卡牌名称与效果文本。</p>
+                    <span class="entry-more">进入排行 →</span>
+                </a>
+                <a class="entry-card" href="cost-compare.html">
+                    <span class="entry-icon">📊</span>
+                    <h3>费用段平均分对比</h3>
+                    <p>3~10 费随从平均身材分 / 词条分 / 综合分对比图表，点击柱子查看该费用全部卡牌明细。</p>
+                    <span class="entry-more">查看对比 →</span>
+                </a>
+                <a class="entry-card" href="cards.html#vote-tip">
+                    <span class="entry-icon">🗳️</span>
+                    <h3>社区加分投票</h3>
+                    <p>给心目中最好用的随从 +1 分，人人可投！总得分 = 模型分 + 社区加分，排行实时更新。入口在卡牌评分页的“社区加分”列。</p>
+                    <span class="entry-more">去投票 →</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======== 随从评分模型 ======== -->
+    <section class="section">
+        <div class="container">
+            <p class="sec-label">SCORE MODEL</p>
+            <h2 class="sec-title">随从评分模型</h2>
+            <div class="panel">
+                <p style="color:var(--text-muted);line-height:1.9">综合分 = <b style="color:var(--gold)">身材分</b> + <b style="color:var(--gold)">优质词条分</b> + <b style="color:var(--red)">负面扣分</b>，数据来源于炉石传说官方卡牌浏览器接口。<br>排行页总得分 = <b style="color:var(--gold)">综合分</b> + <b style="color:var(--green)">社区加分</b>（大家每人每卡可 +1 分）。</p>
+                <div class="model-list">
+                    <div class="model-item">
+                        <h4>① 身材分</h4>
+                        <p>攻击 / 生命分别计分后相加：<br>某项 &lt; 2 → 记 0 分<br>某项 2 ~ 19 → 记（值 − 2）<br>某项 ≥ 20 → 记 20 分（封顶）</p>
+                    </div>
+                    <div class="model-item">
+                        <h4>② 优质词条分</h4>
+                        <p>命中以下天生词条每个 <b style="color:var(--gold)">+2 分</b>：<br>嘲讽、扰魔、突袭、冲锋、圣盾、吸血、剧毒、风怒、复生、潜行、法术伤害、冻结、发现<br><span style="color:var(--text-muted);font-size:.82rem">战吼/亡语等获得的词条不计分</span></p>
+                    </div>
+                    <div class="model-item">
+                        <h4>③ 负面扣分</h4>
+                        <p>休眠 1 回合扣 2 分；另有弃牌、给对手增益、自伤、受到伤害翻倍等扣分项。战吼 / 亡语等具体效果难以自动化量化，请结合实战判断。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ======== 页脚 ======== -->
+<footer id="footer">
+    <p>数据来源：炉石传说官方卡牌浏览器接口 · 随从评分数据由 fetch_cards.js + score_cards.js + analyze_costs.js 自动生成</p>
+    <p style="margin-top:6px">制作者：大神丨啤酒屋南曦 · <a href="admin.html" class="footer-admin">管理后台</a></p>
+</footer>
+
+<script src="js/visits.js?v=20260910l"></script>
+<script src="js/home-banner.js?v=20260922f"></script>
+<script src="js/world.js?v=20260910h"></script>
+<script src="js/main.js?v=20260911a"></script>
+<script src="js/bgm.js?v=20260923"></script>
+<script src="js/nav.js?v=20261010c"></script>
+</body>
+</html>

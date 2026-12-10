@@ -1,0 +1,62 @@
+/* ============================================================
+   战队展示（teams.html）样式
+   ============================================================ */
+.pg-teams #main { position: relative; z-index: 1; }
+.sec-sub { color: var(--text-muted); font-size: 13.5px; line-height: 1.8; margin: -6px 0 18px; }
+
+/* 列表 */
+.tmz-list { display: flex; flex-direction: column; gap: 18px; }
+.tmz-empty { color: var(--text-muted); font-size: 13.5px; line-height: 1.9; background: var(--card); border: 1px dashed var(--border); border-radius: 12px; padding: 22px; text-align: center; }
+
+/* 单个战队卡 */
+.tmz-team {
+    border: 1px solid var(--border); border-radius: 16px; background: var(--card);
+    padding: 16px 16px 18px; position: relative; overflow: hidden;
+}
+.tmz-team::before {
+    content: ''; position: absolute; inset: 0 0 auto 0; height: 4px;
+    background: linear-gradient(90deg, #9b6cf8, var(--gold));
+    opacity: .85;
+}
+.tmz-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.tmz-emoji {
+    width: 46px; height: 46px; flex: none; border-radius: 12px;
+    background: rgba(243,205,116,0.10); border: 1px solid var(--gold-dim);
+    display: flex; align-items: center; justify-content: center; font-size: 26px; line-height: 1;
+}
+.tmz-name { font-size: 1.2rem; font-weight: 800; margin: 0; }
+.tmz-sl { color: var(--text-muted); font-size: 13px; margin: 2px 0 0; line-height: 1.6; }
+.tmz-cnt {
+    margin-left: auto; flex: none; font-size: 12px; color: var(--gold);
+    background: rgba(243,205,116,0.10); border: 1px solid var(--gold-dim);
+    border-radius: 999px; padding: 4px 12px; white-space: nowrap;
+}
+
+/* 成员网格 */
+.tmz-members {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px; margin-top: 14px;
+}
+.tmz-m {
+    display: flex; gap: 10px; align-items: center;
+    border: 1px solid var(--border); border-radius: 12px; background: rgba(255,255,255,0.03);
+    padding: 10px;
+}
+.tmz-photo {
+    width: 52px; height: 52px; flex: none; border-radius: 10px; object-fit: cover;
+    background: rgba(0,0,0,0.28); border: 1px solid var(--border);
+}
+.tmz-photo.ph {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; color: var(--gold);
+}
+.tmz-minfo { min-width: 0; }
+.tmz-mnick { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+.tmz-mpp { color: var(--text-muted); font-size: 11.5px; line-height: 1.55; margin-top: 2px; overflow-wrap: anywhere; }
+.tmz-mpp b { color: var(--gold); font-weight: 600; }
+.tmz-mpp .motto { display: block; color: var(--text); font-style: italic; opacity: .9; margin-top: 2px; }
+
+@media (max-width: 480px) {
+    .tmz-members { grid-template-columns: 1fr 1fr; }
+    .tmz-photo { width: 46px; height: 46px; }
+}

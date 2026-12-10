@@ -1,0 +1,18 @@
+{
+  "name": "示例赛事（占位）",
+  "subtitle": "示例副标题",
+  "organizer": "示例组委会",
+  "contact": "",
+  "notice": "这是一个占位赛事，用于展示数据结构。",
+  "intro": "",
+  "rules": "",
+  "bestOf": 3,
+  "regOpen": false,
+  "autoApprove": true,
+  "regDeadline": "",
+  "regDeadlineNote": "",
+  "stage": "registration",
+  "round": 0,
+  "champion": 0,
+  "updated": ""
+}

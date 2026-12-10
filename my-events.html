@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="我的报名 —— 查看你已报名的全部赛事、报名时间与报名状态，可取消报名或进入赛事详情">
+<title>我的报名 · 炉石卡牌站</title>
+<link rel="stylesheet" href="css/style.css?v=20260911a">
+<link rel="stylesheet" href="css/tournament.css?v=20260910l">
+<link rel="stylesheet" href="css/tournaments.css">
+<link rel="stylesheet" href="css/my-events.css">
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div id="bg" aria-hidden="true"></div>
+
+<!-- ======== 导航 ======== -->
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="tournaments.html">赛事中心</a></li>
+        <li><a class="active" href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a href="hall.html">名人堂</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main id="main">
+
+    <!-- ======== 主视觉 ======== -->
+    <section class="ev-page-hero">
+        <div class="container">
+            <p class="kicker">MY REGISTRATIONS</p>
+            <h1>我的报名</h1>
+            <p class="sub">这里汇总<b style="color:var(--gold)">你</b>已报名的全部赛事，默认按报名时间倒序；点进任意一场可查看详情、对阵与战报。</p>
+        </div>
+    </section>
+
+    <!-- ======== 报名列表 ======== -->
+    <section class="section" style="padding-top:8px">
+        <div class="container" style="max-width:960px">
+
+            <!-- 账号工具条 -->
+            <div class="ev-toolbar" id="me-toolbar"></div>
+
+            <!-- 状态筛选 -->
+            <div class="me-filter" id="me-filter" role="group" aria-label="按报名状态筛选"></div>
+
+            <p class="sec-label">MY EVENTS</p>
+            <h2 class="sec-title">已报名赛事</h2>
+
+            <!-- 载入中 -->
+            <div class="me-loading" id="me-loading">正在载入我的报名…</div>
+
+            <!-- 列表 -->
+            <div class="me-list" id="me-list" aria-live="polite"></div>
+
+            <!-- 分页 / 统计 -->
+            <div class="me-foot">
+                <button type="button" class="admin-btn" id="me-more" hidden>加载更多</button>
+                <p class="me-count" id="me-count"></p>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<!-- ======== 页脚 ======== -->
+<footer id="footer">
+    <p>炉石民间赛事平台 · 一个账号报名任意比赛 · 每场比赛独立对阵 / 战报 / 赞助</p>
+    <p style="margin-top:6px">返回 <a href="tournaments.html">赛事中心</a> · <a href="profile.html">个人中心</a> · <a href="index.html">炉石卡牌站首页</a></p>
+</footer>
+
+<!-- ======== 轻提示 ======== -->
+<div class="tg-toast" id="toast" hidden></div>
+
+<script src="js/my-events.js?v=20260925"></script>
+<script src="js/main.js?v=20260911a"></script>
+<script src="js/visits.js?v=20260910l"></script>
+<script src="js/bgm.js?v=20260923"></script>
+<script src="js/nav.js?v=20261010c"></script>
+</body>
+</html>

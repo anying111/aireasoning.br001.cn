@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="赛事赏金：奖池构成、赏金榜、我的赏金与提现登记（满 5 元可提现，登记微信号即可）。">
+<title>赏金 · 炉石卡牌站</title>
+<link rel="stylesheet" href="css/style.css?v=20260911a">
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div id="bg" aria-hidden="true"></div>
+
+<!-- ======== 导航 ======== -->
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="tournaments.html">赛事中心</a></li>
+        <li><a href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a href="hall.html">名人堂</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="sec-label">BOUNTY</p>
+            <h2 class="sec-title" id="by-title">赏金</h2>
+            <div id="by-box">
+                <div class="panel"><p class="tg-hint">正在加载…</p></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- ======== 页脚 ======== -->
+<footer id="footer">
+    <p>赏金：奖池由报名费与赞助构成，按赛制逐场结算；<b>满 5 元可提现</b>，登记微信号后由主办方统一发放</p>
+    <p style="margin-top:6px">返回 <a href="index.html">首页</a> · <a href="tournaments.html">赛事中心</a> · <a href="tournament-admin.html">主办方后台</a></p>
+</footer>
+
+<script>
+/* ============================================================
+   赏金（P0 骨架：先给入口与规则；完整赏金榜 / 提现页在 P1 迁移）
+   数据将来自 action=state&e=slug 的 bounty / payout 字段
+   ============================================================ */
+(function () {
+    'use strict';
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    var box = document.getElementById('by-box');
+    if (!box) return;
+
+    var e = '';
+    var m = (location.search || '').match(/[?&]e=([^&]+)/);
+    if (m) e = decodeURIComponent(m[1]);
+    if (!e) { try { e = localStorage.getItem('hs_last_event') || ''; } catch (err) {} }
+
+    if (!e) {
+        box.innerHTML = '<div class="panel">' +
+            '<div class="hs-unopen">还没选择赛事。<br>请先到 <b>赛事中心</b> 选择一场比赛，再查看该赛事的赏金。</div>' +
+            '<p style="margin-top:14px"><a class="admin-btn primary" href="tournaments.html">前往赛事中心</a></p>' +
+            '</div>';
+        return;
+    }
+
+    var pool = 'tournament.html?e=' + encodeURIComponent(e) + '#pool-area';
+    box.innerHTML = '<div class="panel">' +
+        '<div class="hs-unopen">' +
+            '<b>赏金独立页面正在迁移中</b><br>' +
+            '赏金榜、我的赏金与提现登记目前仍在赛事详情页的「奖池 · 赏金榜」区块，点下方按钮直达。' +
+        '</div>' +
+        '<p style="margin-top:14px">' +
+            '<a class="admin-btn primary" href="' + esc(pool) + '">前往赏金榜与提现</a> ' +
+            '<a class="admin-btn ghost" href="' + esc('tournament.html?e=' + encodeURIComponent(e)) + '">返回赛事详情</a>' +
+        '</p>' +
+        '<h3 style="margin:20px 0 8px;font-size:15.5px">赏金规则</h3>' +
+        '<ul class="tg-hint" style="line-height:2;padding-left:18px;margin:0">' +
+            '<li>奖池 = 报名费合计 + 赞助 + 额外注入（由主办方配置）</li>' +
+            '<li>按赛制结算：掠夺制由胜者夺取败者部分赏金；固定制按胜场发放</li>' +
+            '<li>弃赛（离场）按主办方设置的比例保留赏金</li>' +
+            '<li>被淘汰且赏金 <b>满 5 元</b>即可登记提现，需填写微信号</li>' +
+        '</ul>' +
+        '</div>';
+})();
+</script>
+<script src="js/main.js?v=20260911a"></script>
+<script src="js/visits.js?v=20260910l"></script>
+<script src="js/nav.js?v=20261010c"></script>
+</body>
+</html>

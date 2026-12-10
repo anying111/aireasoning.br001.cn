@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="炉石赛事平台主办方后台 —— 多赛事管理：报名审核、对阵生成、战绩审批仲裁、赛事设置、赞助收款">
+<title>赛事管理后台 · 炉石卡牌站</title>
+<link rel="stylesheet" href="css/style.css?v=20260911a">
+<link rel="stylesheet" href="css/tournament.css?v=20261010b">
+<link rel="stylesheet" href="css/tournaments.css">
+<link rel="stylesheet" href="css/deck.css?v=20261005b">
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div id="bg" aria-hidden="true"></div>
+
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="tournaments.html">赛事中心</a></li>
+        <li><a href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a class="active" href="tournament-admin.html">主办方后台</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+
+            <!-- 登录 -->
+            <div id="adm-login" class="admin-login panel" hidden>
+                <h2 class="admin-login-title">主办方登录</h2>
+                <p class="admin-tip">管理比赛前请先登录。推荐使用<b>管理员账号</b>登录（选手账号被设为管理员后即可），也可使用管理密码登录。<br>登录后将进入<b>赛事管理</b>：选择或创建你要运营的比赛。</p>
+                <div id="adm-login-acc">
+                    <div class="admin-login-row" style="flex-wrap:wrap">
+                        <input id="adm-account" placeholder="管理员账号（用户名）" autocomplete="username">
+                        <input type="password" id="adm-acc-pass" placeholder="账号密码" autocomplete="current-password">
+                        <button type="button" class="admin-btn primary" id="adm-login-acc-btn">登录后台</button>
+                    </div>
+                </div>
+                <div id="adm-login-pwd" class="admin-login-row" hidden>
+                    <input type="password" id="adm-pass" placeholder="管理密码" autocomplete="current-password">
+                    <button type="button" class="admin-btn primary" id="adm-login-btn">登录</button>
+                </div>
+                <p class="admin-tip" style="margin:6px 0 0;display:flex;gap:10px;align-items:center;justify-content:space-between">
+                    <label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="adm-remember" checked> 记住登录（30 天内免登录）</label>
+                    <a href="javascript:void(0)" id="adm-mode-link">使用管理密码登录</a>
+                </p>
+                <p class="admin-msg" id="adm-login-msg"></p>
+            </div>
+
+            <!-- 赛事选择（未指定 e 时显示） -->
+            <div id="adm-picker" class="panel" hidden>
+                <h2 class="admin-login-title">🏟️ 赛事管理</h2>
+                <p class="admin-tip" id="picker-tip"></p>
+                <div class="ev-list" id="picker-events" style="margin:10px 0 14px"></div>
+                <div class="admin-actions" id="picker-foot">
+                    <button type="button" class="admin-btn primary" id="picker-new">＋ 创建新赛事</button>
+                    <a class="admin-btn" href="tournaments.html" target="_blank">查看选手端赛事中心</a>
+                </div>
+                <p class="admin-msg" id="picker-msg"></p>
+            </div>
+
+            <!-- 主界面 -->
+            <div id="adm-dash" hidden>
+                <div class="tg-admin-top">
+                    <h2 style="margin:0">🏆 <span id="ev-name-top">赛事</span> · 主办方后台</h2>
+                    <div class="admin-actions" style="margin:0">
+                        <a class="admin-btn" id="adm-view-player" href="tournaments.html" target="_blank">查看选手端</a>
+                        <button type="button" class="admin-btn" id="adm-edit-org">✎ 修改主办方</button>
+                        <button type="button" class="admin-btn primary" id="adm-next-season">↻ 开启下一期</button>
+                        <button type="button" class="admin-btn" id="adm-switch">切换赛事</button>
+                        <button type="button" class="admin-btn" id="adm-export">导出战绩 CSV</button>
+                        <button type="button" class="admin-btn" id="adm-refresh">刷新</button>
+                        <button type="button" class="admin-btn ghost" id="adm-logout">退出登录</button>
+                    </div>
+                </div>
+                <div class="admin-alert" id="adm-alert"></div>
+
+                <!-- 概览卡片 -->
+                <div class="admin-stats" id="adm-stats"></div>
+
+                <!-- 子页签 -->
+                <div class="admin-actions">
+                    <button type="button" class="admin-btn ghost tg-subtab" data-sub="overview">赛事设置</button>
+                    <button type="button" class="admin-btn ghost tg-subtab" data-sub="players">报名管理</button>
+                    <button type="button" class="admin-btn ghost tg-subtab" data-sub="matches">对阵与战绩审批</button>
+                    <button type="button" class="admin-btn ghost tg-subtab" data-sub="decks">交牌表 / 风采</button>
+                    <button type="button" class="admin-btn ghost tg-subtab" data-sub="summary">赛果总结</button>
+                    <button type="button" class="admin-btn ghost tg-subtab" data-sub="lottery">抽奖</button>
+                    <button type="button" class="admin-btn ghost tg-subtab" data-sub="guess">竞猜</button>
+                    <button type="button" class="admin-btn ghost tg-subtab" data-sub="sponsor">赞助 / 收款</button>
+                    <button type="button" class="admin-btn ghost tg-subtab" data-sub="streams">直播 / 转播</button>
+                    <button type="button" class="admin-btn ghost tg-subtab" data-sub="accounts">管理员账号</button>
+                    <button type="button" class="admin-btn ghost tg-subtab" data-sub="users">玩家管理</button>
+                    <button type="button" class="admin-btn ghost tg-subtab" data-sub="clans">同战队规避</button>
+                </div>
+
+                <!-- 赛事设置 -->
+                <div class="sub-page" data-page="overview">
+                    <div class="set-cards">
+                    <!-- ① 基础信息 -->
+                    <div class="panel set-card">
+                        <div class="set-card-head"><span class="set-ico">📋</span><h3>基础信息</h3><span class="set-tag">对外展示</span></div>
+                        <p class="set-card-sub">赛事的对外展示信息：名称、署名、联系方式、地点、赛程；改完点底部「保存设置」即刻生效。</p>
+                        <div class="tg-grid2">
+                            <div><div class="tg-field"><label>赛事名称</label><input class="tg-input" id="cf-name"></div>
+                                <div class="tg-field"><label>副标题</label><input class="tg-input" id="cf-subtitle"></div>
+                                <div class="tg-field"><label>主办方署名</label><input class="tg-input" id="cf-organizer"><div class="tg-hint">显示在赛事中心列表与赛事详情页（含小程序），改完点「保存设置」即刻生效</div></div>
+                                <div class="tg-field"><label>联系方式</label><input class="tg-input" id="cf-contact" maxlength="100" placeholder="例如：微信号 qingfeng_yueyue / QQ 12345678">
+                                    <div class="tg-hint">填了之后会在赛事页<b>顶部醒目展示</b>（可一键复制），微信群满 200 人无法扫码进群时，选手可据此联系你拉群</div></div>
+                                <div class="tg-field"><label>比赛地点（留空 = 线上赛）</label><input class="tg-input" id="cf-place" maxlength="60" placeholder="例如：线上赛（战网内进行）／上海市 XX 网咖"></div></div>
+                            <div><div class="tg-field"><label>赛程安排（首页横幅通告 + 赛事页展示，如：比赛时间 9.9-9.13 · 每天 18:30 · 征服赛制 · 全程直播）</label><input class="tg-input" id="cf-schedule" maxlength="160" placeholder="比赛时间 9.9-9.13 · 每天 18:30 · 征服赛制 · 全程直播"></div>
+                                <div class="tg-field"><label>开赛时间（如 2026-09-09 18:30，首页据此自动标注「即将开赛 / 开赛中」）</label><input class="tg-input" id="cf-kickoff" maxlength="30" placeholder="例如：2026-09-09 18:30"></div></div>
+                        </div>
+                    </div>
+
+                    <!-- ② 报名设置 -->
+                    <div class="panel set-card">
+                        <div class="set-card-head"><span class="set-ico">📝</span><h3>报名设置</h3><span class="set-tag">报名阶段</span></div>
+                        <p class="set-card-sub">开放时间、人数上限、替补席、报名密码等；选手报名的一切规则都在这里。</p>
+                        <div class="tg-grid2">
+                            <div>
+                                <div class="tg-field"><label>报名开放时间（到点自动开放，留空则只用下方开关）</label><input class="tg-input" id="cf-regOpenAt" maxlength="30" placeholder="例如：2026-09-07 19:00"></div>
+                                <div class="tg-field"><label>报名截止（文案，选填）</label><input class="tg-input" id="cf-regDeadline"></div>
+                                <div class="tg-field"><label>报名截止备注</label><textarea class="tg-input" id="cf-regDeadlineNote" rows="2"></textarea></div>
+                            </div>
+                            <div>
+                                <div class="tg-row">
+                                    <div class="grow"><div class="tg-field"><label>报名人数上限（0 = 不限制）</label><input class="tg-input" id="cf-regLimit" type="number" min="0" max="2048" placeholder="例如 256"></div></div>
+                                    <div class="grow"><p class="tg-hint" id="cf-regLimit-hint" style="margin-top:24px;line-height:1.6"></p></div>
+                                </div>
+                                <div class="tg-row">
+                                    <div class="grow"><div class="tg-field"><label>替补名额（0 = 不设替补席）</label><input class="tg-input" id="cf-subLimit" type="number" min="0" max="64" placeholder="例如 5"></div></div>
+                                    <div class="grow"><p class="tg-hint" style="margin-top:24px;line-height:1.6">正选报满后，继续报名的人自动进入<b>替补席</b>；正选有人缺席时，可在「报名管理」用替补<b>顶替</b>正选（已生成的对阵会同步换人）。</p></div>
+                                </div>
+                                <div class="tg-row">
+                                    <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="cf-regOpen"> 开放报名（已开赛也可勾选，用于补报 / 补替补）</label></div>
+                                    <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="cf-autoApprove"> 报名自动通过</label></div>
+                                    <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="cf-hidden"> 在赛事中心隐藏（仅主办方可见）</label></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 内部报名密码：先给队内报名，正式开放时清除 -->
+                        <div class="tg-row" style="margin-top:4px">
+                            <div class="grow"><div class="tg-field">
+                                <label>报名密码（内部报名用；<b>留空 = 不修改</b>，设置后报名必须输入）</label>
+                                <input class="tg-input" id="cf-regPass" type="password" autocomplete="off" placeholder="例如：qingfeng2026">
+                                <p class="tg-hint" id="cf-regPass-state" style="margin-top:6px"></p>
+                            </div></div>
+                            <div class="grow"><div class="tg-field">
+                                <label>报名密码提示（公开显示，别写明密码本身）</label>
+                                <input class="tg-input" id="cf-regPassHint" maxlength="120" placeholder="例如：队内报名口令请找群管理领取">
+                            </div>
+                                <label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:6px 0">
+                                    <input type="checkbox" id="cf-regPassClear"> 清除报名密码（正式开放时勾选，然后保存）
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ③ 对阵赛制 -->
+                    <div class="panel set-card">
+                        <div class="set-card-head"><span class="set-ico">🏆</span><h3>对阵赛制</h3><span class="set-tag" id="fmt-locked-tag" style="display:none">已锁定 · 重置赛事后可改</span></div>
+                        <p class="set-card-sub">点卡片选择赛制，下方会出现对应的专属配置；抽签生成对阵后需先「重置赛事」才能修改。</p>
+                        <div class="fmt-cards" id="fmt-cards">
+                            <label class="fmt-card" data-fmt="single"><input type="radio" name="fmt-card" value="single">
+                                <span class="fmt-name">⚔️ 单败淘汰</span>
+                                <span class="fmt-desc">输一场即淘汰，人数非 2 的幂自动轮空；可配合「分轮配置」逐轮换赛制。</span></label>
+                            <label class="fmt-card" data-fmt="double"><input type="radio" name="fmt-card" value="double">
+                                <span class="fmt-name">🛡️ 双败淘汰 <span class="fmt-badge">可 Bracket Reset</span></span>
+                                <span class="fmt-desc">每人两条命：胜者组输一场进败者组；总决赛可加打「决胜局」。</span></label>
+                            <label class="fmt-card" data-fmt="grouped"><input type="radio" name="fmt-card" value="grouped">
+                                <span class="fmt-name">👥 分组双败</span>
+                                <span class="fmt-desc">32 人 → 4 组，组内双败各出 1 人 → 出线者进决赛日双败，总决赛 BO7。</span></label>
+                            <label class="fmt-card" data-fmt="roundtable"><input type="radio" name="fmt-card" value="roundtable">
+                                <span class="fmt-name">🍽️ 圆桌赛制 <span class="fmt-badge gold">心动杯适用</span></span>
+                                <span class="fmt-desc">分桌同步双败、每桌出 2 人 → 出线赛段单败；三段式，可按段配 KOF / 征服。</span></label>
+                            <label class="fmt-card" data-fmt="mixed"><input type="radio" name="fmt-card" value="mixed">
+                                <span class="fmt-name">🧩 分段赛制 <span class="fmt-badge gold">前段单败 → 八强起双败</span></span>
+                                <span class="fmt-desc">同一赛事内自动衔接：前段单败淘汰，打到只剩指定人数后自动转入双败决出冠军。</span></label>
+                            <label class="fmt-card" data-fmt="vsroll"><input type="radio" name="fmt-card" value="vsroll">
+                                <span class="fmt-name">🤝 战队全交叉净胜赛</span>
+                                <span class="fmt-desc">两队各 N 人两两打满 BO5 征服，按全员「小局净胜」之和判定胜负。</span></label>
+                        </div>
+                        <select class="tg-input" id="cf-format" style="display:none">
+                            <option value="single">单败淘汰（输一场即淘汰）</option>
+                            <option value="double">双败淘汰（胜者组 + 败者组，输两场淘汰）</option>
+                            <option value="grouped">分组双败（小组双败出线 → 决赛日，详见提示）</option>
+                            <option value="roundtable">圆桌赛制（分桌双败 → 每桌出 2 人 → 出线赛段单败，详见提示）</option>
+                            <option value="mixed">分段赛制（前段单败 → 指定人数起双败，详见提示）</option>
+                            <option value="vsroll">战队全交叉净胜赛（两队各 N 人两两打满 BO5，按全员净胜判定）</option>
+                        </select>
+                        <div class="tg-grid2">
+                            <div class="tg-field" style="margin-bottom:0"><label>当前赛制说明</label>
+                                <p class="tg-hint" id="cf-format-hint" style="margin-top:6px;line-height:1.7"></p>
+                            </div>
+                            <div>
+                                <label class="tg-hint" style="display:flex;gap:6px;align-items:flex-start;margin:6px 0"><input type="checkbox" id="cf-gfReset" style="margin-top:2px"> 启用双败「决胜局」<b style="color:var(--gold)">（Bracket Reset）</b>：败者组冠军赢下总决赛首战后不算夺冠，需与胜者组冠军再赛一场、连胜两场才夺冠（分组赛只作用于决赛日总决赛）</label>
+                                <p class="tg-hint" style="line-height:1.7" id="cf-format-desc">单败淘汰：每场败者直接淘汰，轮空自动晋级，直至决出冠军。</p>
+                                <p class="tg-hint" style="line-height:1.7;margin-top:10px">
+                                    <b>同战队规避</b>（抽签时不让同战队的人互相对上，站点级、<b>默认关闭</b>）：<span id="cf-clan-hint"></span>
+                                    <button type="button" class="admin-btn ghost" id="cf-goto-clans" style="margin-left:6px;padding:4px 12px;font-size:12.5px">⚙ 打开「同战队规避」设置</button>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 战队全交叉净胜赛（format=vsroll）：两队名称 + 人数 + 奖金结算 -->
+                        <div id="cf-vsroll-block" style="display:none">
+                            <h3 style="margin-top:16px">战队全交叉净胜赛设置</h3>
+                            <p class="tg-hint" style="line-height:1.7">
+                                两队各 <b>N 人</b>，每人与对方战队全员各打一场 <b>BO5 标准征服</b>，共 <b>N×N</b> 场；
+                                全部打完后按「<b>小局净胜</b>」累计（3-0 记 +3、3-1 记 +2、3-2 记 +1、2-3 记 −1、0-3 记 −3），
+                                两队全员净胜之和较高的一方胜出。报名阶段选手须在报名时选择所属战队，两队人数各为 N 人才能生成对阵。
+                            </p>
+                            <div class="tg-grid2">
+                                <div>
+                                    <div class="tg-field"><label>A 队名称</label><input class="tg-input" id="cf-vs-a" maxlength="20" placeholder="例：错斩"></div>
+                                    <div class="tg-field"><label>B 队名称</label><input class="tg-input" id="cf-vs-b" maxlength="20" placeholder="例：打牌贼"></div>
+                                    <div class="tg-field"><label>每队人数（生成对阵时校验）</label><input class="tg-input" id="cf-vs-size" type="number" min="2" max="16" placeholder="8"></div>
+                                </div>
+                                <div>
+                                    <p class="tg-hint" style="line-height:1.7">
+                                        队名保存后，选手报名时会出现「所属战队」选项（A / B）。<br>
+                                        两队都报满 N 人后，到「赛事管理 → 生成对阵」一键生成 <b>N×N</b> 场（无需逐轮推进，选手自行约战）。<br>
+                                        中途要换人或改队名，请先「重置赛事」清空对阵，避免历史场次与新名册错位。
+                                    </p>
+                                </div>
+                            </div>
+
+                            <h3 style="margin-top:16px">奖金自动结算</h3>
+                            <p class="tg-hint" style="line-height:1.7">
+                                全部场次出结果后自动生成结算表：总奖金按「胜组 / 败组」分配，每组划出一定比例作为该组
+                                <b>MVP 单独奖金</b>，其余由该组队员均分；再扣掉各人的惩罚（被零封 / 两连败），扣款全部进入<b>公共奖池</b>。
+                            </p>
+                            <div class="tg-row" style="align-items:flex-end;flex-wrap:wrap">
+                                <div class="grow"><div class="tg-field" style="margin:0"><label>自动结算</label>
+                                    <label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="cf-pay-on"> 开启（赛事页公示奖金与结算表）</label></div></div>
+                                <div class="grow"><div class="tg-field" style="margin:0"><label>总奖金（元）</label><input class="tg-input" id="cf-pay-total" type="number" min="0" step="1" placeholder="800"></div></div>
+                                <div class="grow"><div class="tg-field" style="margin:0"><label>胜组占比 %</label><input class="tg-input" id="cf-pay-win" type="number" min="0" max="100" placeholder="70"></div></div>
+                                <div class="grow"><div class="tg-field" style="margin:0"><label>每组 MVP 占比 %</label><input class="tg-input" id="cf-pay-mvp" type="number" min="0" max="100" placeholder="20"></div></div>
+                                <div class="grow"><div class="tg-field" style="margin:0"><label>单次惩罚扣款（元）</label><input class="tg-input" id="cf-pay-fine" type="number" min="0" step="1" placeholder="8"></div></div>
+                            </div>
+                            <div class="tg-row" style="align-items:center;flex-wrap:wrap;margin-top:8px">
+                                <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="cf-pay-swept"> 惩罚「被零封」（一场里一小局未胜，如 0-3）</label></div>
+                                <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="cf-pay-streak"> 惩罚「两连败」（连败每满 2 场计一次）</label></div>
+                            </div>
+                            <div class="tg-grid2">
+                                <div class="tg-field"><label>A 队 MVP（领取该组奖金的 20%）</label><select class="tg-input" id="cf-pay-mvpA"><option value="0">未指定</option></select></div>
+                                <div class="tg-field"><label>B 队 MVP（领取该组奖金的 20%）</label><select class="tg-input" id="cf-pay-mvpB"><option value="0">未指定</option></select></div>
+                            </div>
+                            <div class="tg-field"><label>结算备注（公示在赛事页，如公共奖池用途）</label><input class="tg-input" id="cf-pay-memo" maxlength="300" placeholder="例：公共奖池用于赛后群内发红包抽奶茶"></div>
+                        </div>
+
+                        <!-- 圆桌赛制（format=roundtable）：预选赛段 / 分桌数 / 每桌出线人数 / 分段赛制 -->
+                        <div id="cf-roundtable-block" style="display:none">
+                            <h3 style="margin-top:16px">圆桌赛制设置</h3>
+                            <p class="tg-hint" style="line-height:1.7;margin-bottom:8px">
+                                完整流程：<b>① 预选赛段</b>（可选，全部报名者单败打到指定人数）→
+                                <b>② 圆桌段</b>（分成若干<b>桌</b>同步开赛，每桌内部双败，桌内决赛两人双双出线）→
+                                <b>③ 出线赛段</b>（各桌出线者单败决冠军）。
+                            </p>
+
+                            <div class="tg-field" style="margin-bottom:10px">
+                                <label style="display:flex;gap:6px;align-items:center">
+                                    <input type="checkbox" id="cf-rt-prelimOn">
+                                    启用<b>预选赛段</b>（报名人数多于「进圆桌人数」时先打单败筛选）
+                                </label>
+                            </div>
+                            <div id="cf-rt-prelim-box" style="display:none">
+                                <div class="tg-row" style="align-items:flex-end;flex-wrap:wrap">
+                                    <div class="grow"><div class="tg-field" style="margin:0"><label>打进圆桌的人数</label>
+                                        <input class="tg-input" id="cf-rt-toSize" type="number" min="2" max="256" placeholder="32"></div></div>
+                                </div>
+                                <div class="tg-field" style="margin-top:8px"><label>① 预选赛段赛制</label>
+                                    <div class="tg-row" style="margin:0;flex-wrap:wrap">
+                                        <select class="tg-input" id="cf-rt-pmode" title="比赛模式">
+                                            <option value="conquest">征服 Conquest</option>
+                                            <option value="free">BO 常规</option>
+                                            <option value="kof">KOF 擂台</option>
+                                        </select>
+                                        <select class="tg-input" id="cf-rt-pcc" title="每方职业数">
+                                            <option value="2">2 职业</option><option value="3">3 职业</option>
+                                            <option value="4">4 职业</option><option value="5">5 职业</option><option value="6">6 职业</option>
+                                        </select>
+                                        <select class="tg-input" id="cf-rt-pbo" title="单场 BO">
+                                            <option value="1">BO1</option><option value="3">BO3</option>
+                                            <option value="5">BO5</option><option value="7">BO7</option>
+                                        </select>
+                                        <label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="cf-rt-pban"> 启用职业 Ban</label>
+                                    </div>
+                                    <p class="tg-hint" style="line-height:1.7;margin-top:6px">
+                                        签位按<b>实际报名人数</b>自动取 2 的幂（256 人 → 256 签位打 3 轮：256进128 → 128进64 → 64进32；
+                                        128 人 → 128 签位打 2 轮；报名不足「进圆桌人数」时本段自动跳过）。
+                                        人数不满签位时首轮<b>轮空自动晋级</b>。
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="tg-row" style="align-items:flex-end;flex-wrap:wrap">
+                                <div class="grow"><div class="tg-field" style="margin:0"><label>桌数</label>
+                                    <input class="tg-input" id="cf-rt-tables" type="number" min="1" max="8" placeholder="4"></div></div>
+                                <div class="grow"><div class="tg-field" style="margin:0"><label>每桌理想人数（仅用于提示）</label>
+                                    <input class="tg-input" id="cf-rt-perTable" type="number" min="2" max="16" placeholder="8"></div></div>
+                                <div class="grow"><div class="tg-field" style="margin:0"><label>每桌出线人数</label>
+                                    <select class="tg-input" id="cf-rt-qualify">
+                                        <option value="2">2 人（胜者组出线 + 败者组出线）</option>
+                                        <option value="1">1 人（仅桌内决赛胜者）</option>
+                                    </select></div></div>
+                            </div>
+                            <div class="tg-grid2" style="margin-top:8px">
+                                <div>
+                                    <div class="tg-field"><label>② 圆桌段赛制（桌内全部对局）</label>
+                                        <div class="tg-row" style="margin:0;flex-wrap:wrap">
+                                            <select class="tg-input" id="cf-rt-tmode" title="比赛模式">
+                                                <option value="conquest">征服 Conquest</option>
+                                                <option value="free">BO 常规</option>
+                                                <option value="kof">KOF 擂台</option>
+                                            </select>
+                                            <select class="tg-input" id="cf-rt-tcc" title="每方职业数">
+                                                <option value="2">2 职业</option><option value="3">3 职业</option>
+                                                <option value="4">4 职业</option><option value="5">5 职业</option><option value="6">6 职业</option>
+                                            </select>
+                                            <select class="tg-input" id="cf-rt-tbo" title="单场 BO">
+                                                <option value="1">BO1</option><option value="3">BO3</option>
+                                                <option value="5">BO5</option><option value="7">BO7</option>
+                                            </select>
+                                        </div>
+                                        <label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="cf-rt-tban"> 圆桌段启用职业 Ban</label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="tg-field"><label>③ 出线赛段赛制（八强起 · 单败）</label>
+                                        <div class="tg-row" style="margin:0;flex-wrap:wrap">
+                                            <select class="tg-input" id="cf-rt-fmode" title="比赛模式">
+                                                <option value="conquest">征服 Conquest</option>
+                                                <option value="free">BO 常规</option>
+                                                <option value="kof">KOF 擂台</option>
+                                            </select>
+                                            <select class="tg-input" id="cf-rt-fcc" title="每方职业数">
+                                                <option value="2">2 职业</option><option value="3">3 职业</option>
+                                                <option value="4">4 职业</option><option value="5">5 职业</option><option value="6">6 职业</option>
+                                            </select>
+                                            <select class="tg-input" id="cf-rt-fbo" title="单场 BO">
+                                                <option value="1">BO1</option><option value="3">BO3</option>
+                                                <option value="5">BO5</option><option value="7">BO7</option>
+                                            </select>
+                                        </div>
+                                        <label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="cf-rt-fban"> 出线赛段启用职业 Ban</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="tg-hint" style="line-height:1.7;margin-top:6px">
+                                圆桌段：桌内为<b>双败</b>，胜者组冠军与败者组冠军会师「桌内决赛」，
+                                <b>桌内决赛的两人双双出线</b>（胜者＝胜者组出线、负者＝败者组出线），
+                                正因两人都晋级，桌内决赛<b>一场定胜负、无需决胜局</b>。
+                                分桌按进圆桌人数<b>均衡分配</b>（余数依次给前面的桌），
+                                有预选赛段时会在预选结束那一刻<b>随机分桌并固定</b>（同战队尽量分散）。<br>
+                                出线赛段为<b>单败</b>，首轮按「第 i 桌胜者组出线 × 第 i+1 桌败者组出线」交叉配对避免同桌重逢，
+                                最后一场胜者即冠军，<b>不受「决胜局 Bracket Reset」影响</b>。
+                            </p>
+                        </div>
+
+                        <!-- 分段赛制（format=mixed）：前段单败 → 指定人数起自动转双败 -->
+                        <div id="cf-staged-block" style="display:none">
+                            <h3 style="margin-top:16px">分段赛制设置</h3>
+                            <p class="tg-hint" style="line-height:1.7;margin-bottom:8px">
+                                同一赛事内<b>自动衔接</b>：① <b>前段单败</b>按下方赛制打完 → 打到只剩「转入双败人数」时，
+                                系统在本赛事内自动转入 ② <b>后段双败</b>；前段的对阵与成绩作为历史保留，对阵树会自动切换成双败图，
+                                <b>不需要新建赛事</b>。
+                            </p>
+                            <div class="tg-row" style="align-items:flex-end;flex-wrap:wrap">
+                                <div class="grow"><div class="tg-field" style="margin:0"><label>转入双败的人数（打到只剩几人时转双败）</label>
+                                    <select class="tg-input" id="cf-st-size">
+                                        <option value="4">4 人（四强起双败）</option>
+                                        <option value="8">8 人（八强起双败）</option>
+                                        <option value="16">16 人（十六强起双败）</option>
+                                        <option value="32">32 人（32 强起双败）</option>
+                                    </select></div></div>
+                            </div>
+                            <div class="tg-grid2" style="margin-top:8px">
+                                <div>
+                                    <div class="tg-field"><label>① 前段赛制（单败 · 全程统一）</label>
+                                        <div class="tg-row" style="margin:0;flex-wrap:wrap">
+                                            <select class="tg-input" id="cf-st-pmode" title="比赛模式">
+                                                <option value="conquest">征服 Conquest</option>
+                                                <option value="free">BO 常规</option>
+                                                <option value="kof">KOF 擂台</option>
+                                            </select>
+                                            <select class="tg-input" id="cf-st-pcc" title="每方职业数">
+                                                <option value="2">2 职业</option><option value="3">3 职业</option>
+                                                <option value="4">4 职业</option><option value="5">5 职业</option><option value="6">6 职业</option>
+                                            </select>
+                                            <select class="tg-input" id="cf-st-pbo" title="单场 BO">
+                                                <option value="1">BO1</option><option value="3">BO3</option>
+                                                <option value="5">BO5</option><option value="7">BO7</option>
+                                            </select>
+                                        </div>
+                                        <label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="cf-st-pban"> 前段启用职业 Ban</label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="tg-field"><label>② 后段赛制（双败 · 全程统一）</label>
+                                        <div class="tg-row" style="margin:0;flex-wrap:wrap">
+                                            <select class="tg-input" id="cf-st-qmode" title="比赛模式">
+                                                <option value="conquest">征服 Conquest</option>
+                                                <option value="free">BO 常规</option>
+                                                <option value="kof">KOF 擂台</option>
+                                            </select>
+                                            <select class="tg-input" id="cf-st-qcc" title="每方职业数">
+                                                <option value="2">2 职业</option><option value="3">3 职业</option>
+                                                <option value="4">4 职业</option><option value="5">5 职业</option><option value="6">6 职业</option>
+                                            </select>
+                                            <select class="tg-input" id="cf-st-qbo" title="单场 BO">
+                                                <option value="1">BO1</option><option value="3">BO3</option>
+                                                <option value="5">BO5</option><option value="7">BO7</option>
+                                            </select>
+                                        </div>
+                                        <label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="cf-st-qban"> 后段启用职业 Ban</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="tg-hint" style="line-height:1.7;margin-top:6px">
+                                · 转入双败时按<b>对阵树顺序固定配对</b>（相邻两场胜者相遇），<b>不重新抽签</b>；<br>
+                                · 后段总决赛是否加打「决胜局」由上方「启用双败决胜局」开关控制（不勾选＝败者组冠军赢下总决赛即夺冠）；<br>
+                                · 转双败之前可以随时把赛制切回「单败淘汰」，已有对阵会原样保留。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- ④ 比赛模式 · 成绩上报 · 选手卡 -->
+                    <div class="panel set-card">
+                        <div class="set-card-head"><span class="set-ico">🎮</span><h3>比赛模式 · 成绩上报 · 选手卡</h3><span class="set-tag">全局默认</span></div>
+                        <p class="set-card-sub">KOF / 征服等比赛模式、每方职业数、单场 BO、职业 Ban 与成绩上报方式的<b>全局默认值</b>；圆桌等赛制的分段设置在上方「对阵赛制」卡片里单独配置。</p>
+                        <div class="tg-grid2">
+                            <div>
+                                <div class="tg-row">
+                                    <div class="grow"><div class="tg-field"><label>默认单场赛制</label><select class="tg-input" id="cf-bestOf"><option value="1">BO1（单局）</option><option value="3">BO3（先胜 2 局）</option><option value="5">BO5（先胜 3 局）</option><option value="7">BO7（先胜 4 局）</option></select></div></div>
+                                    <div class="grow"><div class="tg-field"><label>比赛模式（全局默认）</label>
+                                    <select class="tg-input" id="cf-deckRule">
+                                        <option value="free">BO 常规（自由组卡）</option>
+                                        <option value="conquest">征服 Conquest</option>
+                                        <option value="kof">KOF 擂台</option>
+                                    </select></div></div>
+                                    <div class="grow"><div class="tg-field"><label>每方自备职业数（全局默认）</label>
+                                    <select class="tg-input" id="cf-deckCount">
+                                        <option value="2">2 个职业</option><option value="3">3 个职业</option>
+                                        <option value="4">4 个职业</option><option value="5">5 个职业</option><option value="6">6 个职业</option>
+                                    </select></div></div>
+                                </div>
+                                <div class="tg-field"><label>成绩上报方式</label>
+                                    <select class="tg-input" id="cf-reportMode">
+                                        <option value="both">双方各自上报（比对一致后自动通过）</option>
+                                        <option value="winner">仅胜者上报（上报即生效，败方无需登录）</option>
+                                    </select>
+                                    <p class="tg-hint" style="margin-top:6px;line-height:1.7">「仅胜者上报」下，胜方提交比分后成绩立即生效，败方无需再登录核对；如胜方填错，可在下一轮对阵生成前自行撤回重填。</p></div>
+                                <div class="tg-field"><label style="display:flex;gap:6px;align-items:center">
+                                    <input type="checkbox" id="cf-cardEnabled"> 启用「选手卡」（选手自助介绍卡）</label>
+                                    <p class="tg-hint" style="margin-top:4px;line-height:1.8">
+                                        勾选后：选手在赛事页「我的报名」里出现<b>我的选手卡</b>（照片 / 炉石年龄 / 最好比赛成绩 / 比赛宣言），
+                                        提交后你在「报名管理」里审核，通过后展示在赛事页「<b>选手介绍</b>」区。<br>
+                                        <b>不勾选则完全隐藏</b>（默认，普通赛事只填八强交牌表即可）。
+                                    </p>
+                                </div>
+                                <div class="tg-field"><label>选手介绍展示范围</label>
+                                    <select class="tg-input" id="cf-cardScope">
+                                        <option value="all">全部提交者（谁填了就展示谁）</option>
+                                        <option value="final8">只展示八强（含已晋级到八强的）</option>
+                                        <option value="final4">只展示四强（含已晋级到四强的）</option>
+                                    </select>
+                                    <p class="tg-hint" style="margin-top:6px;line-height:1.7">
+                                        控制赛事页「选手介绍」展示哪些人的选手卡。<br>
+                                        · <b>淘汰赛</b>（单败 / 双败 / 分组）：取<b>八强 / 四强那一轮</b>的参赛选手 —— 也就是已经打进了那个阶段的选手；对阵还没生成到那一轮时该区块暂时为空，到时候自动出现。<br>
+                                        · <b>战队全交叉净胜赛</b>（没有轮次概念，如战队对抗赛）：按当前<b>净胜榜</b>取前 8 / 前 4（净胜相同看胜场）。<br>
+                                        八强 / 擂主的卡还要等「八强全部提交」后才公开（与八强交牌表同一把锁）。
+                                    </p></div>
+                            </div>
+                            <div>
+                                <p class="tg-hint" style="line-height:1.7">以上为<b>全局默认</b>值；圆桌赛制在「对阵赛制」卡片里按<b>段</b>单独配置（预选 / 圆桌段 / 出线赛段），配置后以分段设置为准。<br>
+                                    单败赛制下若不同轮次要采用不同的<b>比赛模式 / 每方职业数 / BO / 职业 Ban</b>，请在下方分轮表中逐轮指定（该轮行内设置优先于全局默认）。</p>
+                            </div>
+                        </div>
+                        <div id="cf-rounds-block">
+                        <div class="tg-field" style="margin-top:10px">
+                            <label>分轮配置（逐轮填写；留空 = 全程使用上方默认）</label>
+                            <div class="tg-row" style="margin:2px 0 8px">
+                                <label class="tg-hint" style="display:flex;gap:4px;align-items:center;margin:0">赛事共
+                                    <input class="tg-input" id="cf-round-total" type="number" min="0" max="32" value="0" style="width:68px" placeholder="轮数">
+                                    轮</label>
+                                <button type="button" class="admin-btn" id="cf-rounds-gen">按总轮数生成 N 行</button>
+                                <button type="button" class="admin-btn ghost" id="cf-rounds-clear">清空分轮</button>
+                            </div>
+                            <div id="cf-rounds" class="tg-rounds" style="display:flex;flex-direction:column;gap:6px"></div>
+                            <p class="tg-hint" style="margin-top:6px;line-height:1.7">先填「赛事共 ? 轮」再点击生成，自动出现对应的 N 行：第 1 行 = 第 1 轮、第 2 行 = 第 2 轮……每行可单独设置该轮的<b>比赛模式</b>（选「沿用全局」即用上方默认模式）、<b>每方职业数</b>、<b>BO</b> 与<b>是否职业 Ban</b>；删除某行后下方轮次自动前移。<br>
+                                若配置的行数不足以覆盖整届赛事，超出轮次沿用最后一行的设置。</p>
+                        </div>
+                        <div class="tg-hint">炉石 11 职业：德鲁伊 / 猎人 / 法师 / 圣骑士 / 牧师 / 潜行者 / 萨满 / 术士 / 战士 / 恶魔猎手 / 死亡骑士。</div>
+                        </div>
+                    </div>
+
+                    <!-- ⑤ 展示与公告 -->
+                    <div class="panel set-card">
+                        <div class="set-card-head"><span class="set-ico">📣</span><h3>展示与公告</h3><span class="set-tag">选手端可见</span></div>
+                        <p class="set-card-sub">公告、赛事介绍、赛事手册与交流群二维码，全部展示在选手端赛事页。</p>
+                        <div class="tg-field"><label>公告（显示在赛事页顶部）</label><textarea class="tg-input" id="cf-notice" rows="2"></textarea></div>
+                        <div class="tg-field"><label>赛事介绍</label><textarea class="tg-input" id="cf-intro" rows="4"></textarea></div>
+                        <div class="tg-field"><label>赛事手册正文（空则显示默认规则模板；建议每段空一行，前端分段展示）</label><textarea class="tg-input" id="cf-rules" rows="10"></textarea></div>
+                        <div class="tg-field">
+                            <label>赛事交流群（选手端赛事页展示；微信群 / QQ 群各可填一条）</label>
+                            <p class="tg-hint" style="margin:2px 0 8px;line-height:1.7">
+                                微信群<b>只能扫码进群</b>（填微信号没用），所以请直接<b>上传群二维码截图</b>；QQ 群可以上传截图、也可以只填群号。
+                                支持 PNG / JPG / WebP；<b>超过 1.2MB 的图会自动压缩后再上传</b>（避免超过服务器限制导致保存失败），
+                                压缩后预览图仍可扫码，存疑可放大检查。
+                            </p>
+                            <div class="tg-row" style="margin-top:4px;align-items:flex-start">
+                                <div class="grow"><select class="tg-input" id="cf-g-t1"><option value="">—</option><option value="wx">微信群</option><option value="qq">QQ群</option></select></div>
+                                <div class="grow"><input class="tg-input" id="cf-g-n1" maxlength="40" placeholder="群名称（选填）"></div>
+                                <div class="grow"><input class="tg-input" id="cf-g-i1" maxlength="60" placeholder="群号（选填；微信群可留空）"></div>
+                                <div style="flex:0 0 auto;margin-top:6px;display:flex;gap:8px;align-items:center">
+                                    <label class="admin-btn" style="margin:0;cursor:pointer">📷 选截图<input type="file" id="cf-g-f1" accept="image/png,image/jpeg,image/webp" hidden></label>
+                                    <button type="button" class="admin-btn ghost" id="cf-g-c1" hidden>清除</button>
+                                </div>
+                            </div>
+                            <div id="cf-g-p1" style="margin-top:8px"></div>
+                            <div class="tg-row" style="margin-top:12px;align-items:flex-start">
+                                <div class="grow"><select class="tg-input" id="cf-g-t2"><option value="">—</option><option value="wx">微信群</option><option value="qq">QQ群</option></select></div>
+                                <div class="grow"><input class="tg-input" id="cf-g-n2" maxlength="40" placeholder="群名称（选填）"></div>
+                                <div class="grow"><input class="tg-input" id="cf-g-i2" maxlength="60" placeholder="群号（选填；微信群可留空）"></div>
+                                <div style="flex:0 0 auto;margin-top:6px;display:flex;gap:8px;align-items:center">
+                                    <label class="admin-btn" style="margin:0;cursor:pointer">📷 选截图<input type="file" id="cf-g-f2" accept="image/png,image/jpeg,image/webp" hidden></label>
+                                    <button type="button" class="admin-btn ghost" id="cf-g-c2" hidden>清除</button>
+                                </div>
+                            </div>
+                            <div id="cf-g-p2" style="margin-top:8px"></div>
+                        </div>
+                    </div>
+
+                    <!-- ⑥ 保存与操作 -->
+                    <div class="panel set-card">
+                        <div class="set-card-head"><span class="set-ico">⚙️</span><h3>保存与操作</h3></div>
+                        <p class="set-card-sub">改动设置后先「保存设置」；生成对阵、回退阶段、重置赛事等不可逆操作都在这里，请谨慎点击。</p>
+                        <div class="admin-actions">
+                            <button type="button" class="admin-btn primary" id="cf-save">保存设置</button>
+                            <button type="button" class="admin-btn" id="cfg-gen">生成 / 重抽第 1 轮对阵</button>
+                            <button type="button" class="admin-btn ghost" id="cfg-back-signup">回退到报名阶段（清空对阵）</button>
+                            <button type="button" class="admin-btn danger" id="cfg-reset">重置赛事（清空报名与对阵）</button>
+                        </div>
+                    </div>
+                    </div><!-- /set-cards -->
+                </div>
+
+                <!-- 报名管理 -->
+                <div class="sub-page" data-page="players" hidden>
+                    <div class="panel">
+                        <h3>报名名单</h3>
+                        <div class="tg-hint" id="players-tip"></div>
+                        <!-- 选手卡（按赛事开关：赛事设置里勾选「启用选手卡」后才显示这一块） -->
+                        <div class="admin-actions" id="pl-card-row" style="display:none;flex-direction:column;align-items:flex-start;gap:6px">
+                            <div class="tg-row" style="gap:8px;flex-wrap:wrap;margin:0">
+                                <button type="button" class="admin-btn primary" id="pl-card-all">✅ 一键通过全部待审选手卡</button>
+                                <button type="button" class="admin-btn" id="pl-card-export">⬇ 导出选手卡（CSV）</button>
+                            </div>
+                            <span class="tg-hint" style="line-height:1.7">
+                                <b>选手介绍卡（用于赛事页「选手介绍」展示）</b>：选手在赛事页「我的选手卡」自助提交
+                                （照片 + 炉石年龄 + 最好比赛成绩 + 比赛宣言），在这里通过 / 驳回；
+                                <b>通过后立即出现在赛事页「选手介绍」</b>（战队赛按队伍分组展示）。
+                                逐条审核请点名单里该选手的「🎴 选手卡」。<br>
+                                导出 CSV 会带上：昵称 / 用户名 / 战网 ID / 战队 / 年龄 / 成绩 / 宣言 / 审核状态 / 时间 / 照片文件名
+                                （照片在本场 uploads/ 目录里，文件名以 card 开头）。
+                            </span>
+                        </div>
+                        <div class="tg-hint" id="pl-dup-groups" style="line-height:1.9"></div>
+                        <div class="admin-actions" id="pl-dedupe-row" hidden style="flex-direction:column;align-items:flex-start;gap:8px">
+                            <button type="button" class="admin-btn danger" id="pl-dedupe">⚠ 处理重复报名（剔除多余账号）</button>
+                            <span class="tg-hint" style="line-height:1.7">
+                                同一个人用两个账号填了同一个战网 ID 时，抽签会把两人当成一个人（每个战网 ID 只算一人）。
+                                点此按钮把多余的账号视同「<b>弃赛</b>」：未开打的比赛判对手<b>轮空晋级</b>（已出成绩的场次不动）；
+                                战队全交叉赛则删除其未开打的场次。<br>
+                                <b>保留哪个账号可在上方逐个选择</b>（默认保留正选 / 先报名的那个）；改选后原账号名下的场次会
+                                <b>自动转记到新账号名下</b>，本人继续比赛、赛程无需重新生成。<br>
+                                被作废账号的本人登录时会看到明确提示（说明「用保留的账号继续参赛」），不会被误当成取消资格。<br>
+                                <b>如果两条报名填的战网 ID 已经不一样</b>（他改了战网 ID 之后又报了一次，这里认不出是同一个人），
+                                请到下方名单里点那一条的「<b>⛔ 剔除报名</b>」，并在弹窗里把场次<b>转记给他的新账号</b> ——
+                                效果相同，本人照样能继续比赛。
+                            </span>
+                        </div>
+                        <div class="tbl-wrap tbl-admin"><table class="data-table admin-table">
+                            <thead><tr>
+                                <th>选手</th><th>账号</th><th>战网 ID</th><th>服务器</th><th>席位</th><th>状态</th><th>备注</th><th>操作</th>
+                            </tr></thead>
+                            <tbody id="players-body"></tbody>
+                        </table></div>
+                    </div>
+                </div>
+
+                <!-- 对阵与战绩 -->
+                <div class="sub-page" data-page="matches" hidden>
+                    <div class="panel">
+                        <div class="tg-admin-top" style="margin-bottom:8px">
+                            <h3 style="margin:0">对阵与战绩审批</h3>
+                            <div class="admin-filters" style="margin:0">
+                                <select id="flt-status">
+                                    <option value="">全部状态</option>
+                                    <option value="disputed">争议待办</option>
+                                    <option value="pending">待开赛 / 等待上报</option>
+                                    <option value="confirmed">已通过 / 已判定</option>
+                                    <option value="bye">轮空</option>
+                                </select>
+                                <select id="flt-round"><option value="">全部轮次</option></select>
+                                <button type="button" class="admin-btn" id="mch-auto-settle" title="把「已有一方上报」的待定场次按上报自动通过（用于切换『胜者上报』后遗留的旧上报；已出结果的场次不受影响）">⚡ 一键结算待上报</button>
+                                <button type="button" class="admin-btn" id="mch-notify" title="统计还没上报比分的选手，生成可发群的 @ 催报文本（按上方「轮次」筛选统计），支持复制 / 下载 TXT / 导出战网 ID 名单 CSV">📢 未上报名单 · @催报</button>
+                                <button type="button" class="admin-btn" id="mch-ban-copy" title="把当前轮次的对阵与职业 Ban 生成一段文字，一键复制发到微信群 / QQ 群；范围跟随上方「轮次」筛选，未筛选时用赛事当前轮（四强 / 决赛等）">📋 对阵＋Ban · 复制发群</button>
+                            </div>
+                        </div>
+                        <!-- 轮次进度 + 开启下一轮（手动推进，由主办方决定） -->
+                        <div class="tg-admin-top" id="round-bar" style="margin-bottom:10px"></div>
+                        <!-- 全轮次上报进度总览：每轮一行，谁打了谁没报一眼看清 -->
+                        <div id="mch-overview" style="margin-bottom:12px"></div>
+                        <div class="tbl-wrap tbl-admin"><table class="data-table admin-table tbl-matches">
+                            <thead><tr>
+                                <th>轮次</th><th>对阵</th><th>比分</th><th>状态</th><th>上报情况</th><th>操作</th>
+                            </tr></thead>
+                            <tbody id="matches-body"></tbody>
+                        </table></div>
+                    </div>
+                </div>
+
+                <!-- 八强交牌表：配置 + 审核 -->
+                <div class="sub-page" data-page="decks" hidden>
+                    <div class="panel">
+                        <div class="tg-admin-top" style="margin-bottom:8px">
+                            <h3 style="margin:0">交牌表 / 选手风采</h3>
+                            <div class="admin-actions" style="margin:0">
+                                <button type="button" class="admin-btn" id="dk-refresh">刷新</button>
+                            </div>
+                        </div>
+                        <p class="tg-hint" style="line-height:1.8;margin-bottom:10px">
+                            开启后，进入<b>所选阶段</b>（八强 / 四强 …）的选手可在赛事页「我的比赛」区点<b>「提交牌表」</b>自行提交：
+                            <b>每套卡组的职业 + 卡组截图</b>（可按下方开关要求同时提交<b>卡组代码</b>），外加一张<b>个人风采照片</b>；
+                            提交后在此审核，通过且该阶段全部提交后即公示在赛事页。
+                        </p>
+                        <div class="tg-grid2">
+                            <div>
+                                <div class="tg-field"><label style="display:flex;gap:6px;align-items:center">
+                                    <input type="checkbox" id="dk-enabled"> 启用交牌表</label></div>
+                                <div class="tg-field"><label>提交阶段</label>
+                                    <select class="tg-input" id="dk-size">
+                                        <option value="4">四强（4 人 · 半决赛起）</option>
+                                        <option value="8">八强（8 人 · 1/4 决赛起）</option>
+                                        <option value="2">决赛（2 人）</option>
+                                        <option value="16">十六强（16 人）</option>
+                                    </select>
+                                    <p class="tg-hint" style="margin-top:4px">决定哪些选手需要交牌表：进入该阶段的选手才有「提交牌表」入口。</p></div>
+                                <div class="tg-field"><label>开放方式</label>
+                                    <select class="tg-input" id="dk-openMode">
+                                        <option value="auto">自动（该阶段产生后自动开放）</option>
+                                        <option value="manual">手动（由我开关）</option>
+                                    </select></div>
+                                <div class="tg-field" id="dk-manual-box"><label style="display:flex;gap:6px;align-items:center">
+                                    <input type="checkbox" id="dk-openManual"> 现在开放提交</label></div>
+                                <div class="tg-field"><label>提交套数</label>
+                                    <select class="tg-input" id="dk-count">
+                                        <option value="2">2 套</option><option value="3">3 套</option>
+                                        <option value="4">4 套</option><option value="5">5 套</option>
+                                        <option value="6">6 套</option>
+                                    </select>
+                                    <p class="tg-hint" style="margin-top:4px">默认跟随赛事「每方自备职业数」，可在此覆盖。</p></div>
+                            </div>
+                            <div>
+                                <div class="tg-field"><label style="display:flex;gap:6px;align-items:center">
+                                    <input type="checkbox" id="dk-requireCode"> 每套必填<b>卡组代码</b></label>
+                                    <p class="tg-hint" style="margin:4px 0 0;line-height:1.7">
+                                        勾选后，选手提交牌表时每套都要粘贴<b>套牌代码</b>（游戏内「我的收藏 → 复制套牌」），
+                                        代码会与卡组截图一起公示、支持一键复制；<b>不勾选则不显示代码输入框、也不要求填写</b>。
+                                    </p></div>
+                                <div class="tg-field"><label style="display:flex;gap:6px;align-items:center">
+                                    <input type="checkbox" id="dk-requireShot"> 每套必传<b>卡组截图</b></label></div>
+                                <div class="tg-field"><label style="display:flex;gap:6px;align-items:center">
+                                    <input type="checkbox" id="dk-requireAvatar"> 必传<b>个人风采照片</b></label></div>
+                                <div class="tg-field"><label style="display:flex;gap:6px;align-items:center">
+                                    <input type="checkbox" id="dk-publicDecks"> 审核通过后<b>公示牌表</b></label></div>
+                                <div class="admin-actions" style="margin-top:10px">
+                                    <button type="button" class="admin-btn primary" id="dk-cfg-save">保存配置</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="tg-msg" id="dk-cfg-msg"></p>
+                    </div>
+
+                    <!-- 空降擂主：八强之外的挑战者，和八强一样提交牌表 + 个人风采照片 -->
+                    <div class="panel" style="margin-top:14px">
+                        <h3 style="margin-top:0">空降擂主（八强之外的挑战者）</h3>
+                        <p class="tg-hint" style="line-height:1.8;margin:0 0 10px">
+                            设为擂主后，他可以在赛事页「我的比赛」里提交<b>牌表</b>与<b>个人风采照片</b>
+                            （与八强完全一样），并和八强一起出现在下面的「提交与审核」列表里。
+                            <b>不需要本场报名</b>：输入账号 / 昵称 / 战网 ID 搜到本人，点「设为擂主」即可；
+                            未报名本场的账号会被标注「无本场报名记录」，牌表照常可交，也不会卡住解锁。
+                        </p>
+                        <div class="tg-field"><label>擂主账号（搜站内账号，不限本场报名）</label>
+                            <div class="tg-row" style="gap:8px;flex-wrap:wrap">
+                                <div class="grow"><input class="tg-input" id="dk-def-q" placeholder="输入账号 / 昵称 / 战网 ID，回车或点搜索"></div>
+                                <button type="button" class="admin-btn" id="dk-def-search">🔍 搜索账号</button>
+                            </div>
+                        </div>
+                        <div id="dk-def-results" class="tg-hint" style="margin-bottom:10px"></div>
+                        <div class="tg-grid2">
+                            <div class="tg-field"><label>称号（展示用，留空即「空降擂主」）</label>
+                                <input class="tg-input" id="dk-defender-title" maxlength="20" placeholder="空降擂主"></div>
+                            <div class="tg-field"><label>备注（选填，展示在擂主介绍处）</label>
+                                <input class="tg-input" id="dk-defender-note" maxlength="120" placeholder="例如：上届冠军空降，挑战本届八强"></div>
+                        </div>
+                        <div class="admin-actions" style="margin-top:10px">
+                            <button type="button" class="admin-btn ghost" id="dk-defender-save">保存称号 / 备注</button>
+                            <button type="button" class="admin-btn ghost" id="dk-defender-clear">清除擂主</button>
+                        </div>
+                        <div id="dk-defender-now" class="tg-hint" style="margin-top:8px"></div>
+                        <p class="tg-msg" id="dk-defender-msg"></p>
+                    </div>
+
+                    <div class="panel" style="margin-top:14px">
+                        <h3 style="margin-top:0">提交与审核</h3>
+                        <div id="dk-stats" class="tg-hint" style="margin-bottom:8px"></div>
+                        <!-- 统一解锁状态：八强全部应提交选手都提交后才对非管理员、非本人公开 -->
+                        <div id="dk-gate" style="margin-bottom:10px"></div>
+                        <div id="dk-list"></div>
+                    </div>
+                </div>
+
+                <!-- 赛果总结 / 战报 -->
+                <div class="sub-page" data-page="summary" hidden>
+                    <div class="panel">
+                        <div class="tg-admin-top" style="margin-bottom:8px">
+                            <h3 style="margin:0">赛果总结 / 战报</h3>
+                            <div class="admin-actions" style="margin:0">
+                                <button type="button" class="admin-btn" id="sum-refresh">刷新总结</button>
+                                <button type="button" class="admin-btn" id="sum-copy">复制战报</button>
+                                <button type="button" class="admin-btn primary" id="sum-download">下载 Markdown</button>
+                            </div>
+                        </div>
+                        <p class="tg-hint">按当前数据实时生成：最终名次、数据概览、阶段概况、战绩排行与焦点场次。赛事进行中生成的是「阶段性总结」，全部赛程结束后即为完整赛果，可一键复制 / 下载发布到群公告、论坛或动态。</p>
+                        <div id="summary-box"></div>
+                        <details style="margin-top:14px">
+                            <summary class="tg-hint" style="cursor:pointer">查看 Markdown 原文（可直接粘贴发布）</summary>
+                            <pre id="sum-md" class="tg-md"></pre>
+                        </details>
+                    </div>
+                </div>
+
+                <!-- 冠军竞猜 -->
+                <div class="sub-page" data-page="guess" hidden>
+                    <div class="panel">
+                        <div class="tg-admin-top" style="margin-bottom:8px">
+                            <h3 style="margin:0">冠军竞猜</h3>
+                            <div class="admin-actions" style="margin:0">
+                                <button type="button" class="admin-btn" id="gs-refresh">刷新数据</button>
+                                <button type="button" class="admin-btn primary" id="gs-save">保存设置</button>
+                            </div>
+                        </div>
+                        <p class="tg-hint">
+                            八强产生后让大家猜冠军。<b>一个战网ID只有一票</b>（同一战网ID 用多个账号也只能投一次）；
+                            截止前可以改票，<b>但对外不显示谁猜了谁</b>（防跟风），截止 / 结算后自动公开明细与票数。
+                            候选默认取「八强那一轮」的选手；勾选「锁定候选」可把当前名单固定下来，避免后续对阵变动影响竞猜。
+                        </p>
+                        <div class="tg-grid2" style="margin-top:6px">
+                            <div>
+                                <div class="tg-field"><label>标题</label><input class="tg-input" id="gs-title" placeholder="冠军竞猜"></div>
+                                <div class="tg-field"><label>奖品说明</label><input class="tg-input" id="gs-prize" placeholder="例：神秘奖品 / 炉石卡包 60 包"></div>
+                                <div class="tg-field"><label>截止时间（留空 = 不自动截止）</label><input class="tg-input" type="datetime-local" id="gs-deadline"></div>
+                            </div>
+                            <div>
+                                <div class="tg-field"><label>奖励规则</label>
+                                    <select class="tg-input" id="gs-rule">
+                                        <option value="draw">猜中的人里抽 1 位拿走奖品</option>
+                                        <option value="split">猜中的人平分奖品</option>
+                                    </select>
+                                </div>
+                                <div class="tg-field"><label>谁能参与</label>
+                                    <select class="tg-input" id="gs-voters">
+                                        <option value="players">仅本赛事报名通过的选手</option>
+                                        <option value="all">所有人（登录即可，含观众 / 群友）</option>
+                                    </select>
+                                </div>
+                                <div class="tg-field"><label>开关</label>
+                                    <label style="display:block;margin:6px 0"><input type="checkbox" id="gs-open"> 开启竞猜（开启后选手端才显示）</label>
+                                    <label style="display:block;margin:6px 0"><input type="checkbox" id="gs-reveal"> 截止后公开「谁猜了谁」</label>
+                                    <label style="display:block;margin:6px 0"><input type="checkbox" id="gs-lock"> 锁定候选名单为当前八强</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tg-field"><label>说明 / 公告（显示在竞猜区块里）</label><input class="tg-input" id="gs-note" placeholder="例：截止后公布答案，猜中的人平分奖品"></div>
+
+                        <div id="gs-contenders" style="margin-top:10px"></div>
+
+                        <div class="tg-admin-top" style="margin:16px 0 8px">
+                            <h3 style="margin:0">结算与开奖</h3>
+                            <div class="admin-actions" style="margin:0;flex-wrap:wrap">
+                                <select class="tg-input" id="gs-champion" style="max-width:200px"></select>
+                                <button type="button" class="admin-btn primary" id="gs-settle">结算（按选中的冠军）</button>
+                                <button type="button" class="admin-btn" id="gs-draw">在猜中者里抽 1 人</button>
+                                <button type="button" class="admin-btn" id="gs-reset">重置结算</button>
+                                <button type="button" class="admin-btn" id="gs-clear">清空全部投票</button>
+                            </div>
+                        </div>
+                        <div id="gs-result"></div>
+                        <div id="gs-entries" style="margin-top:12px"></div>
+                    </div>
+                </div>
+
+                <!-- 抽奖 -->
+                <div class="sub-page" data-page="lottery" hidden>
+                    <div class="panel">
+                        <div class="tg-admin-top" style="margin-bottom:8px">
+                            <h3 style="margin:0">抽奖轮次</h3>
+                            <div class="admin-actions" style="margin:0">
+                                <button type="button" class="admin-btn" id="lt-round-add">＋ 新增轮次</button>
+                                <button type="button" class="admin-btn" id="lt-round-del">删除当前轮次</button>
+                            </div>
+                        </div>
+                        <p class="tg-hint">
+                            支持多轮抽奖：<b>预热抽奖</b>、<b>比赛期间抽奖</b>、赛后抽奖……每一轮都有独立的奖项、开奖时间和
+                            <b>属于自己的一套抽签号</b>（新一轮从零开始，选手可重新领号，不会与上一轮混在一起）。
+                            点轮次卡片即切换到该轮编辑；标有「当前轮」的那一轮才是选手端 / 首页展示的轮次。
+                        </p>
+                        <div id="lt-rounds"></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="tg-admin-top" style="margin-bottom:8px">
+                            <h3 style="margin:0">抽奖设置 <span class="tg-hint" id="lt-round-label" style="font-weight:400"></span></h3>
+                            <div class="admin-actions" style="margin:0">
+                                <button type="button" class="admin-btn" id="lt-refresh">刷新</button>
+                                <button type="button" class="admin-btn primary" id="lt-save">保存设置</button>
+                            </div>
+                        </div>
+                        <p class="tg-hint">
+                            抽签号越多，中奖机会越大。<b>每位已确认参赛的选手都有基础抽签号</b>，保证人人都有机会；
+                            走得更远的选手按战绩排行名次额外加号（打得好的可以多选 1-2 个数），单人不超过上限。
+                            开奖用随机数生成，结果与随机种子一并公示，任何人可用同一种子复算复核。
+                        </p>
+                        <div class="tg-row">
+                            <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="lt-open"> <b>开启抽奖</b>（选手端 / 小程序可见）</label></div>
+                            <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="lt-noRepeat"> 每人最多中一个奖（不重复中奖）</label></div>
+                            <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="lt-showTickets"> 公开每位选手的抽签号</label></div>
+                        </div>
+                        <div class="tg-grid2" style="margin-top:6px">
+                            <div>
+                                <div class="tg-field"><label>标题</label><input class="tg-input" id="lt-title" maxlength="40" placeholder="赛后抽奖"></div>
+                                <div class="tg-field"><label>说明（选填，选手端展示）</label><textarea class="tg-input" id="lt-note" rows="2" maxlength="300" placeholder="例如：感谢赞助商支持，赛后统一发放奖品"></textarea></div>
+                            </div>
+                            <div>
+                                <div class="tg-field"><label>基础抽签号（每位参赛选手都有，默认 1 个）</label><input type="number" class="tg-input" id="lt-base" min="0" max="50"></div>
+                                <div class="tg-field">
+                                    <label>单人抽签号上限（0 = 不限制；只约束「基础 + 战绩」，额外号不受限）</label>
+                                    <input type="number" class="tg-input" id="lt-cap" min="0" max="50">
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3 style="margin-top:16px;margin-bottom:2px">额外加号（名单 / 皇冠 / 直播桌）</h3>
+                        <p class="tg-hint" style="margin-top:0">
+                            在下方「抽签号一览」里勾选<b>皇冠</b>、填<b>额外号</b>（如狙击 +1）即可指定到人；这里的数值是「佩戴皇冠」与「参加 1 次直播桌」各加几个号。
+                            额外号<b>不占</b>单人上限。
+                        </p>
+                        <div class="tg-grid2" style="margin-top:6px">
+                            <div>
+                                <div class="tg-field"><label>皇冠额外加号（每人）</label><input type="number" class="tg-input" id="lt-crownbonus" min="0" max="50"></div>
+                                <div class="tg-field"><label>每次直播桌额外加号</label><input type="number" class="tg-input" id="lt-streambonus" min="0" max="50"></div>
+                            </div>
+                            <div>
+                                <div class="tg-field"><label>直播桌加号对象（对手确认 + 主办方审核通过才计）</label>
+                                    <select class="tg-input" id="lt-streamside">
+                                        <option value="both">登记人与对手都加号</option>
+                                        <option value="host">只给登记人加号</option>
+                                    </select>
+                                </div>
+                                <p class="tg-hint" style="margin:0">
+                                    皇冠为<b>本场赛事单独配置</b>，在下方「抽签号一览」里勾选，可跨轮次生效。
+                                </p>
+                            </div>
+                        </div>
+                        <h3 style="margin-top:16px;margin-bottom:2px">战绩激励（按战绩排行名次额外加号）</h3>
+                        <p class="tg-hint" style="margin-top:0">只取命中的<b>最高一档</b>。例：冠军 +2、亚军 +2、四强 +1 → 冠军共 1+2 = 3 个号。</p>
+                        <div class="tg-row" id="lt-bonus"></div>
+
+                        <h3 style="margin-top:18px;margin-bottom:2px">号码分配与开奖时间</h3>
+                        <p class="tg-hint" style="margin-top:0">
+                            「系统自动分配」适合赛后抽奖：按上面的规则给每位选手派好号码，选手直接看到自己几号。<br>
+                            「选手自己领号」适合赛前预热抽奖：选手在赛事页自己抽号或填号，先到先得；到点开奖后锁定不能再领。
+                        </p>
+                        <div class="tg-grid2" style="margin-top:6px">
+                            <div>
+                                <div class="tg-field"><label>开奖时间（到点锁定抽签号，选手端显示倒计时；留空则不限制）</label>
+                                    <div class="tg-row" style="gap:8px">
+                                        <div class="grow"><input type="datetime-local" class="tg-input" id="lt-drawAt" step="60"></div>
+                                        <div class="grow" style="flex:0 0 auto"><button type="button" class="admin-btn" id="lt-drawAt-clear">清空</button></div>
+                                    </div>
+                                </div>
+                                <div class="tg-field"><label>抽签号分配方式</label>
+                                    <select class="tg-input" id="lt-claimMode">
+                                        <option value="auto">系统自动分配（选手只需查看自己的号码）</option>
+                                        <option value="claim">选手自己领号（自己在赛事页抽号 / 填号）</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="tg-field"><label>领号方式（仅「选手自己领号」时生效）</label>
+                                    <select class="tg-input" id="lt-claimPick">
+                                        <option value="both">随机抽号 + 自己填号 都可以</option>
+                                        <option value="random">只能随机抽号</option>
+                                        <option value="manual">只能自己填号</option>
+                                    </select>
+                                </div>
+                                <div class="tg-field"><label>号码范围上限（随机取号范围 1 ~ 该值）</label><input type="number" class="tg-input" id="lt-numberMax" min="10" max="999999"></div>
+                            </div>
+                        </div>
+                        <div class="tg-row" style="margin-top:2px">
+                            <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="lt-autoFill"> 开奖时给还没领号的选手自动补号（避免漏号失去机会）</label></div>
+                            <div class="grow" style="flex:0 0 auto"><button type="button" class="admin-btn" id="lt-clear-claims">清空全部已领号码</button></div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="tg-admin-top" style="margin-bottom:8px">
+                            <h3 style="margin:0">奖项设置与开奖</h3>
+                            <div class="admin-actions" style="margin:0">
+                                <button type="button" class="admin-btn" id="lt-prize-add">＋ 添加奖项</button>
+                                <button type="button" class="admin-btn primary" id="lt-draw-all">🎲 一键开奖</button>
+                            </div>
+                        </div>
+                        <p class="tg-hint">
+                            下面这些奖项只属于<b>上方选中的那一轮</b>（切换轮次即可分别设置）。
+                            每个奖项独立开奖；重复点「开奖」会<b>重新抽取</b>该奖项（覆盖旧记录）。
+                            开奖前会先自动保存当前设置，因此新增奖项后可直接开奖。
+                        </p>
+                        <div id="lt-prizes"></div>
+                        <div class="admin-actions">
+                            <button type="button" class="admin-btn" id="lt-copy">复制中奖名单</button>
+                            <button type="button" class="admin-btn" id="lt-reset">清空全部开奖记录</button>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="tg-admin-top" style="margin-bottom:8px">
+                            <h3 style="margin:0">抽签号一览</h3>
+                            <span class="tg-hint" id="lt-pool" style="margin:0"></span>
+                        </div>
+                        <p class="tg-hint">
+                            可直接修改某位选手的抽签号（<b>留空 = 按规则自动计算</b>）。手动值优先于自动结果，也可以超过上限。
+                            <b>皇冠</b>勾选后该选手在本场赛事全程佩戴 👑；<b>额外号</b>填几就多加几个号（可写标签，如「狙击」）。改动请点上方「保存设置」生效。
+                        </p>
+                        <div class="tbl-wrap tbl-admin"><table class="data-table admin-table">
+                            <thead><tr><th>#</th><th>选手</th><th>名次</th><th>战绩</th><th>激励</th><th>号数</th><th>皇冠</th><th>额外号 / 标签</th><th>号数构成</th><th>号码</th></tr></thead>
+                            <tbody id="lt-tickets"></tbody>
+                        </table></div>
+                    </div>
+                </div>
+
+                <!-- 赞助 / 收款 -->
+                <div class="sub-page" data-page="sponsor" hidden>
+                    <div class="panel">
+                        <h3>本场赞助设置</h3>
+                        <p class="tg-hint">用于选手端「赞助支持」区块：先添加收款人并上传其微信 / 支付宝收款码，再在这里开启赞助并勾选本场可用的收款人。</p>
+                        <div class="tg-row">
+                            <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="sp-open"> 开放本场赞助</label></div>
+                            <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="sp-wallOpen"> 选手端显示赞助墙</label></div>
+                            <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="sp-showNote"> 赞助墙展示留言</label></div>
+                            <div class="grow"><div class="tg-field"><label>最低赞助金额（元）</label><input type="number" class="tg-input" id="sp-min" min="0.01" step="0.01"></div></div>
+                        </div>
+                        <div class="tg-field"><label>选手端赞助说明（选填，空则显示默认文案）</label><textarea class="tg-input" id="sp-notice" rows="2" maxlength="500"></textarea></div>
+                        <div class="tg-field"><label>本场启用的收款人</label><div id="sp-recipients"></div></div>
+                        <div class="admin-actions"><button type="button" class="admin-btn primary" id="sp-cfg-save">保存赞助设置</button></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="tg-admin-top" style="margin-bottom:8px">
+                            <h3 style="margin:0">收款人管理</h3>
+                            <button type="button" class="admin-btn" id="rcpt-add">＋ 添加收款人</button>
+                        </div>
+                        <p class="tg-hint">收款人（站点级）可被不同场次赛事复用。每名收款人可上传微信、支付宝收款码各一张。</p>
+                        <div class="tbl-wrap tbl-admin"><table class="data-table admin-table">
+                            <thead><tr>
+                                <th>名称 / 备注</th><th>微信收款码</th><th>支付宝收款码</th><th>操作</th>
+                            </tr></thead>
+                            <tbody id="rcpt-body"></tbody>
+                        </table></div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>赞助流水</h3>
+                        <div class="admin-alert" id="sp-flow-summary"></div>
+                        <div class="tbl-wrap tbl-admin"><table class="data-table admin-table">
+                            <thead><tr>
+                                <th>时间</th><th>赞助人</th><th>收款人 / 渠道</th><th>金额</th><th>留言 / 悄悄话</th><th>状态</th><th>操作</th>
+                            </tr></thead>
+                            <tbody id="sp-flow-body"></tbody>
+                        </table></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="tg-admin-top" style="margin-bottom:8px">
+                            <h3 style="margin:0">礼品 / 实物赞助</h3>
+                            <button type="button" class="admin-btn" id="gift-add">＋ 添加礼品赞助</button>
+                        </div>
+                        <p class="tg-hint">用于记录非现金赞助（周边、礼盒、奖品等）。保存后即刻展示到选手端「赞助榜」，与资金赞助一同展示。可上传礼品图片（建议正方形或 4:3，≤2.5MB）。</p>
+                        <div class="tbl-wrap tbl-admin"><table class="data-table admin-table">
+                            <thead><tr>
+                                <th>时间</th><th>赞助人</th><th>礼品</th><th>说明</th><th>图片</th><th>操作</th>
+                            </tr></thead>
+                            <tbody id="gift-body"></tbody>
+                        </table></div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>奖池 / 赏金榜</h3>
+                        <p class="tg-hint">按已确认赛果自动推导每位选手的赏金，展示在选手端「奖池 · 赏金榜」；奖池由「报名赏金 + 资金赞助」构成，可勾选与 B 站点赞数一致。</p>
+                        <div class="tg-row">
+                            <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="bo-enabled"> 开启本场奖池与赏金榜</label></div>
+                            <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="bo-likeAsPool"> 奖池金额与 B 站点赞数一致</label></div>
+                            <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="bo-likeAuto"> 自动抓取 B 站点赞数（打开后台刷新）</label></div>
+                        </div>
+                        <div class="tg-row">
+                            <div class="grow"><div class="tg-field"><label>报名赏金（每名通过选手注入，元）</label><input type="number" class="tg-input" id="bo-perEntry" min="0" step="0.01"></div></div>
+                            <div class="grow"><div class="tg-field"><label>主办方额外注入（元）</label><input type="number" class="tg-input" id="bo-extra" min="0" step="0.01"></div></div>
+                            <div class="grow"><div class="tg-field"><label>B 站当前点赞数</label><input type="number" class="tg-input" id="bo-likeCount" min="0" step="1"></div></div>
+                            <div class="grow"><div class="tg-field"><label>&nbsp;</label><button type="button" class="admin-btn" id="bo-sync-like">🔄 抓取点赞数</button></div></div>
+                        </div>
+                        <div class="tg-field"><label>点赞联动页面链接（B 站视频）</label><input class="tg-input" id="bo-likeUrl" maxlength="300" placeholder="https://www.bilibili.com/video/BV..."></div>
+                        <div class="tg-row">
+                            <div class="grow"><div class="tg-field"><label>结算模式</label>
+                                <select class="tg-input" id="bo-mode">
+                                    <option value="steal">掠夺制（赢者夺取败者赏金）</option>
+                                    <option value="fixed">固定制（每胜一场固定奖励）</option>
+                                </select></div></div>
+                            <div class="grow"><div class="tg-field"><label>胜者夺取比例（%，掠夺制）</label><input type="number" class="tg-input" id="bo-winTakePct" min="0" max="100" step="1"></div></div>
+                            <div class="grow"><div class="tg-field"><label>败者保底提现门槛（元）</label><input type="number" class="tg-input" id="bo-minPayout" min="0" step="0.01"></div></div>
+                            <div class="grow"><div class="tg-field"><label>弃权离场保留比例（%）</label><input type="number" class="tg-input" id="bo-quitKeepPct" min="0" max="100" step="1"></div></div>
+                        </div>
+                        <div class="tg-row">
+                            <div class="grow"><div class="tg-field"><label>每胜一场奖励（元，固定制）</label><input type="number" class="tg-input" id="bo-perWin" min="0" step="0.01"></div></div>
+                            <div class="grow"><div class="tg-field"><label>每人初始赏金（0 = 奖池均分）</label><input type="number" class="tg-input" id="bo-initBounty" min="0" step="0.01"></div></div>
+                        </div>
+                        <p class="tg-hint" id="bo-preview"></p>
+                        <p class="tg-hint" id="bo-rule-hint"></p>
+                        <div class="admin-actions"><button type="button" class="admin-btn primary" id="bo-save">保存奖池设置</button></div>
+                        <div class="tbl-wrap tbl-admin" style="margin-top:10px"><table class="data-table admin-table">
+                            <thead><tr><th>名次</th><th>选手</th><th>当前赏金</th><th>状态</th></tr></thead>
+                            <tbody id="bo-body"></tbody>
+                        </table></div>
+                        <h4 style="margin:14px 0 6px">提现登记（败者自助提交）</h4>
+                        <div class="admin-alert" id="bo-payout-summary"></div>
+                        <div class="tbl-wrap tbl-admin"><table class="data-table admin-table">
+                            <thead><tr><th>选手</th><th>金额</th><th>收款方式</th><th>收款码</th><th>备注</th><th>状态</th><th>操作</th></tr></thead>
+                            <tbody id="bo-payout-body"></tbody>
+                        </table></div>
+                    </div>
+                </div>
+
+                <!-- 直播 / 转播 -->
+                <div class="sub-page" data-page="streams" hidden>
+                    <div class="panel">
+                        <div class="tg-admin-top" style="margin-bottom:8px">
+                            <h3 style="margin:0">直播 / 转播位管理</h3>
+                            <div class="admin-actions" style="margin:0">
+                                <button type="button" class="admin-btn primary" id="stm-add">＋ 添加直播 / 转播位</button>
+                            </div>
+                        </div>
+                        <p class="tg-hint">选手提交的转播 / 直播间申请会出现在这里。点击「通过」后即刻展示在赛事详情页的「直播 · 转播」板块；删除则从列表移除。建议先观看直播间确认内容合规再通过。<br>主办方也可用右上角「＋ 添加直播 / 转播位」<b>直接添加</b>（免审核，保存即展示）。</p>
+                        <div class="admin-alert" id="stm-summary"></div>
+                        <div class="tbl-wrap tbl-admin"><table class="data-table admin-table">
+                            <thead><tr>
+                                <th>提交时间</th><th>名称</th><th>平台</th><th>链接</th><th>状态</th><th>操作</th>
+                            </tr></thead>
+                            <tbody id="stm-body"></tbody>
+                        </table></div>
+                    </div>
+                </div>
+
+                <!-- 玩家管理（站点级：账号库所有赛事共用） -->
+                <div class="sub-page" data-page="users" hidden>
+                    <div class="panel">
+                        <div class="tg-admin-top" style="margin-bottom:8px">
+                            <h3 style="margin:0">玩家管理</h3>
+                            <div class="admin-actions" style="margin:0">
+                                <button type="button" class="admin-btn ghost" id="u-refresh">刷新日志</button>
+                            </div>
+                        </div>
+                        <p class="tg-hint">
+                            按 <b>用户名</b> / <b>昵称</b> / <b>战网 ID</b> 检索（默认模糊匹配、忽略大小写）。
+                            很多人账号里<b>没有登记战网 ID</b>，只有在赛事报名时才填 —— 这类账号会一并匹配，
+                            并在「战网 ID」列标出<b>来自哪场赛事的报名</b>。可将玩家密码重置为 <b>666666</b>；
+                            重置后该玩家<b>所有登录状态立即失效</b>，需用新密码重新登录（每次重置都会记入下方操作日志）。
+                        </p>
+                        <div class="tg-row" style="align-items:flex-end">
+                            <div class="grow"><div class="tg-field" style="margin:0"><label>关键词</label>
+                                <input class="tg-input" id="u-q" placeholder="用户名 / 昵称 / 战网 ID，支持部分匹配（如 胥徐 或 xuzusheng）" maxlength="40"></div></div>
+                            <div class="grow" style="flex:0 0 150px"><div class="tg-field" style="margin:0"><label>匹配方式</label>
+                                <select class="tg-input" id="u-mode">
+                                    <option value="like">模糊匹配</option>
+                                    <option value="exact">精确匹配</option>
+                                </select></div></div>
+                            <div class="grow" style="flex:0 0 auto"><button type="button" class="admin-btn primary" id="u-search">检索</button></div>
+                        </div>
+                        <p class="tg-msg" id="u-msg"></p>
+                        <div class="tbl-wrap tbl-admin" style="margin-top:10px"><table class="data-table admin-table">
+                            <thead><tr><th>#</th><th>UID</th><th>用户名</th><th>昵称</th><th>战网 ID</th><th>服务器</th><th>联系方式</th><th>注册时间</th><th>角色</th><th>操作</th></tr></thead>
+                            <tbody id="u-body"></tbody>
+                        </table></div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="tg-admin-top" style="margin-bottom:8px">
+                            <h3 style="margin:0">操作日志</h3>
+                            <span class="tg-hint" id="u-log-total" style="margin:0"></span>
+                        </div>
+                        <p class="tg-hint">记录管理员 ID、目标玩家、操作类型、时间与 IP，便于追溯。</p>
+                        <div class="tbl-wrap tbl-admin"><table class="data-table admin-table">
+                            <thead><tr><th>时间</th><th>操作</th><th>管理员</th><th>目标玩家</th><th>详情</th><th>IP</th></tr></thead>
+                            <tbody id="u-log"></tbody>
+                        </table></div>
+                    </div>
+                </div>
+
+                <!-- 管理员账号 -->
+                <div class="sub-page" data-page="accounts" hidden>
+                    <div class="panel">
+                        <h3>管理员账号</h3>
+                        <p class="tg-hint" id="acc-tip"></p>
+                        <div class="tbl-wrap tbl-admin"><table class="data-table admin-table">
+                            <thead><tr>
+                                <th>账号</th><th>昵称 / 显示名</th><th>注册时间</th><th>角色</th><th>操作</th>
+                            </tr></thead>
+                            <tbody id="acc-body"></tbody>
+                        </table></div>
+                    </div>
+                </div>
+
+                <!-- 同战队规避（站点级：抽签时尽量不把同一战队的人配到一起） -->
+                <div class="sub-page" data-page="clans" hidden>
+                    <div class="panel">
+                        <div class="tg-admin-top" style="margin-bottom:8px">
+                            <h3 style="margin:0">同战队规避（抽签用 · 站点全局）</h3>
+                            <div class="admin-actions" style="margin:0">
+                                <button type="button" class="admin-btn ghost" id="cl-scan">🔍 扫描候选战队名</button>
+                                <button type="button" class="admin-btn ghost" id="cl-refresh">重新检测</button>
+                                <button type="button" class="admin-btn primary" id="cl-save">保存</button>
+                            </div>
+                        </div>
+                        <p class="tg-hint" style="line-height:1.7">
+                            在这里维护一份<b>战队名清单</b>。生成对阵（抽签）时，系统会先重排抽签顺序：<b>既让首轮相邻的两位尽量不属于同一战队</b>，
+                            又把每个战队（含散人）按人数比例<b>均匀铺满整张签表</b> —— 避免某个战队整片挤进同一个半区。
+                            单败 / 双败 / 分组赛都生效，不影响已生成的对阵。
+                        </p>
+                        <p class="tg-hint" style="line-height:1.7">
+                            判定方式：按「比赛以战网 ID 为准」，依次看选手的<b>报名战网 ID → 昵称 → 用户名</b>，
+                            只要其中一项<b>包含</b>清单中的某个名称就算该战队成员；同时命中多个时取<b>最长的那个</b>。
+                            <b>不要把平台前缀写进去</b>（例如「大神」——本站 112 个战网 ID 都带它，写进去会被当成同一个战队）。
+                        </p>
+                        <p class="tg-hint" style="line-height:1.7">
+                            <b>别名</b>：如果两种写法其实是同一个战队，写成「<b>别名=正式名</b>」一行即可，例如
+                            <code>酒屋=啤酒屋</code>、<code>WDG=雾都</code> —— 名字里出现「酒屋」的人（如「大神｜酒屋阿瑞斯」）
+                            会被算作「啤酒屋」，出现「WDG」的人（如 <code>WDGAltaria#5801</code>）会被算作「雾都」；
+                            两种写法的选手之间也会互相规避。
+                        </p>
+                        <p class="tg-hint" style="line-height:1.7">
+                            局限：某个战队的人数一旦超过参赛总人数的<b>一半</b>，数学上不可能完全规避，此时系统按「尽量少」处理，
+                            生成对阵后的提示里会告知实际内战场数。
+                        </p>
+                        <div class="tg-row" style="align-items:center">
+                            <div class="grow"><label class="tg-hint" style="display:flex;gap:6px;align-items:center;margin:6px 0">
+                                <input type="checkbox" id="cl-on"> 启用（抽签时规避同战队）</label></div>
+                            <div class="grow"><p class="tg-hint" id="cl-updated" style="margin:6px 0"></p></div>
+                        </div>
+                        <div class="tg-field">
+                            <label>战队名清单（每行一个；也支持逗号 / 空格分隔，一次粘贴一整段；「别名=正式名」表示别名归到该战队）</label>
+                            <textarea class="tg-input" id="cl-names" rows="10" placeholder="地表&#10;啤酒屋&#10;酒屋=啤酒屋&#10;雾都&#10;WDG=雾都&#10;清风渡月&#10;月光浅酌&#10;西格玛&#10;错斩"></textarea>
+                        </div>
+                        <div id="cl-suggest"></div>
+                        <div id="cl-probe"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer id="footer">
+    <p>炉石民间赛事平台 · 主办方后台：创建赛事 → 审核报名 → 抽签对阵 → 核对双方战绩 → 仲裁争议</p>
+    <p style="margin-top:6px"><a href="tournaments.html">赛事中心</a> · 返回 <a href="index.html">炉石卡牌站首页</a></p>
+</footer>
+
+<!-- 通用操作弹窗（判定/打回/标记异议/驳回报名） -->
+<div class="tg-modal" id="adm-modal" hidden>
+    <div class="tg-modal-mask" data-close="adm-modal"></div>
+    <div class="tg-modal-panel">
+        <button type="button" class="tg-modal-x" data-close="adm-modal">✕</button>
+        <h3 id="am-title"></h3>
+        <div id="am-body"></div>
+        <div class="tg-modal-foot">
+            <button type="button" class="admin-btn ghost" data-close="adm-modal">取消</button>
+            <button type="button" class="admin-btn primary" id="am-submit">确认执行</button>
+        </div>
+        <p class="tg-msg" id="am-msg"></p>
+    </div>
+</div>
+
+<!-- 未上报名单 · 一键 @ 催报 -->
+<div class="tg-modal" id="ur-modal" hidden>
+    <div class="tg-modal-mask" data-close="ur-modal"></div>
+    <div class="tg-modal-panel wide">
+        <button type="button" class="tg-modal-x" data-close="ur-modal">✕</button>
+        <h3>📢 未上报名单 · 一键 @ 催报</h3>
+        <p class="tg-modal-sub" id="ur-sum"></p>
+        <div class="tg-row">
+            <div class="grow"><div class="tg-field"><label>称呼用哪个字段</label>
+                <select class="tg-input" id="ur-field">
+                    <option value="bt">战网 ID</option>
+                    <option value="nick">昵称（网站显示名）</option>
+                </select></div></div>
+            <div class="grow"><div class="tg-field"><label>文本样式</label>
+                <select class="tg-input" id="ur-fmt">
+                    <option value="at_opp">@ + 对手（每人一行）</option>
+                    <option value="at">@ 名单（每人一行）</option>
+                    <option value="inline">全部 @ 一行 + 明细</option>
+                    <option value="plain">纯名单（不带 @，一行一个）</option>
+                </select></div></div>
+        </div>
+        <div class="tg-field"><label>开头提示语</label><input class="tg-input" id="ur-head" maxlength="200"></div>
+        <div class="tg-field"><label>结尾提示语</label><input class="tg-input" id="ur-foot" maxlength="200"></div>
+        <div class="tg-field"><label>生成的文本（可直接改，改上方选项会重新生成）</label>
+            <textarea class="tg-input" id="ur-out" rows="11" spellcheck="false"></textarea></div>
+        <p class="tg-hint" style="margin:0 0 8px;line-height:1.7">微信群 / QQ 群里 @ 生效需要「群昵称」匹配，若群昵称与战网 ID 不同，可切换上方字段为昵称，或直接在文本框里手动改成群昵称。</p>
+        <details style="margin:6px 0 12px">
+            <summary class="tg-hint" style="cursor:pointer">查看名单明细（含场次与对手）</summary>
+            <div class="tbl-wrap tbl-admin" style="margin-top:8px"><table class="data-table admin-table">
+                <thead><tr><th>昵称</th><th>战网 ID</th><th>场次</th><th>对手</th></tr></thead>
+                <tbody id="ur-list"></tbody>
+            </table></div>
+        </details>
+        <div class="admin-actions">
+            <button type="button" class="admin-btn primary" id="ur-copy">📋 复制文本</button>
+            <button type="button" class="admin-btn" id="ur-txt">⬇ 下载 TXT</button>
+            <button type="button" class="admin-btn" id="ur-csv">⬇ 导出战网 ID 名单 CSV</button>
+            <button type="button" class="admin-btn ghost" data-close="ur-modal">关闭</button>
+        </div>
+        <p class="tg-msg" id="ur-msg"></p>
+    </div>
+</div>
+
+<script src="js/tournament-admin.js?v=20261108c"></script>
+<script src="js/main.js?v=20260911a"></script>
+<script src="js/visits.js?v=20260910l"></script>
+</body>
+</html>

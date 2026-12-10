@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="微信绑定 —— 把你的微信与炉石卡牌站账号关联，之后可一键登录">
+<title>绑定微信 · 炉石卡牌站</title>
+<link rel="stylesheet" href="css/style.css?v=20260911a">
+<link rel="stylesheet" href="css/tournament.css?v=20260910l">
+<link rel="stylesheet" href="css/tournaments.css">
+<link rel="stylesheet" href="css/wx.css">
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div id="bg" aria-hidden="true"></div>
+
+<!-- ======== 导航 ======== -->
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a class="active" href="tournaments.html">赛事中心</a></li>
+        <li><a href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a href="hall.html">名人堂</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main id="main">
+
+    <section class="ev-page-hero">
+        <div class="container">
+            <p class="kicker">WECHAT BINDING</p>
+            <h1>绑定微信</h1>
+            <p class="sub">这个微信还没有绑定账号 —— 绑定已有账号，或注册一个新账号，之后就能<b style="color:var(--gold)">微信一键登录</b>。</p>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top:6px">
+        <div class="container" style="max-width:560px">
+
+            <div class="panel" id="wxb-box">
+
+                <!-- 载入中 -->
+                <div class="pf-loading" id="wxb-loading">正在读取微信授权信息…</div>
+
+                <!-- 授权失效 -->
+                <div id="wxb-expired" hidden>
+                    <p style="margin:0 0 14px;color:var(--text-muted);line-height:1.9">
+                        微信授权信息已失效或不存在。<br>请返回原页面重新点击「微信登录」。
+                    </p>
+                    <button type="button" class="wx-btn" id="wxb-retry">重新微信登录</button>
+                    <p class="wx-tip" style="margin-top:12px">
+                        <a href="tournaments.html" style="color:var(--gold)">← 返回赛事中心</a>
+                    </p>
+                </div>
+
+                <!-- 正常：绑定 / 注册 -->
+                <div id="wxb-main" hidden>
+
+                    <div class="wx-card">
+                        <div class="wx-ava" aria-hidden="true">💬</div>
+                        <div class="wx-who">
+                            <b id="wxb-wx-nick">当前微信</b>
+                        </div>
+                    </div>
+
+                    <div class="tg-tabs" id="wxb-tabs">
+                        <button type="button" class="tg-tab on" data-mode="bind">绑定已有账号</button>
+                        <button type="button" class="tg-tab" data-mode="reg">注册新账号</button>
+                    </div>
+
+                    <!-- 绑定已有账号 -->
+                    <div id="wxb-form-bind">
+                        <div class="tg-field">
+                            <label>用户名 <b>*</b></label>
+                            <input class="tg-input" id="wxb-user" autocomplete="username" maxlength="30" placeholder="你已有的登录用户名">
+                        </div>
+                        <div class="tg-field">
+                            <label>密码 <b>*</b></label>
+                            <input class="tg-input" id="wxb-pass" type="password" autocomplete="current-password" placeholder="该账号的密码">
+                        </div>
+                        <p class="tg-hint" style="margin:-4px 0 14px">
+                            验证通过后，当前微信即与该账号绑定，原用户名密码仍可继续使用。
+                        </p>
+                        <div class="pf-form-foot">
+                            <button type="button" class="admin-btn primary" id="wxb-bind-submit">绑定并登录</button>
+                            <p class="tg-msg" id="wxb-bind-msg"></p>
+                        </div>
+                    </div>
+
+                    <!-- 注册新账号 -->
+                    <div id="wxb-form-reg" hidden>
+                        <div class="tg-field">
+                            <label>昵称（赛场上公开显示，请勿填手机号）<b>*</b></label>
+                            <input class="tg-input" id="wxb-nick" maxlength="20" placeholder="例如：啤酒屋丨南曦">
+                        </div>
+                        <div class="tg-row">
+                            <div class="grow">
+                                <div class="tg-field">
+                                    <label>登录用户名（选填）</label>
+                                    <input class="tg-input" id="wxb-new-user" maxlength="24" placeholder="留空则自动生成">
+                                </div>
+                            </div>
+                            <div class="grow">
+                                <div class="tg-field">
+                                    <label>登录密码（选填，至少 6 位）</label>
+                                    <input class="tg-input" id="wxb-new-pass" type="password" autocomplete="new-password" placeholder="留空则自动生成随机密码">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tg-field">
+                            <label>联系方式（QQ / 微信，选填）</label>
+                            <input class="tg-input" id="wxb-contact" maxlength="200" placeholder="主办方审核报名时可能用到">
+                        </div>
+                        <p class="tg-hint" style="margin:-4px 0 14px">
+                            注册后自动绑定当前微信；用户名与密码留空时会由系统生成，建议自己设置一个以便日后用账号密码登录。
+                        </p>
+                        <div class="pf-form-foot">
+                            <button type="button" class="admin-btn primary" id="wxb-reg-submit">注册并绑定</button>
+                            <p class="tg-msg" id="wxb-reg-msg"></p>
+                        </div>
+                    </div>
+
+                    <p class="wx-tip" style="text-align:left;margin-top:16px">
+                        <a href="tournaments.html">← 返回赛事中心</a>
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<!-- ======== 页脚 ======== -->
+<footer id="footer">
+    <p>炉石民间赛事平台 · 一个账号报名任意比赛 · 微信一键登录</p>
+    <p style="margin-top:6px">返回 <a href="tournaments.html">赛事中心</a> · <a href="index.html">炉石卡牌站首页</a></p>
+</footer>
+
+<!-- ======== 轻提示 ======== -->
+<div class="tg-toast" id="toast" hidden></div>
+
+<script src="js/wx_bind.js?v=20260910k"></script>
+<script src="js/main.js?v=20260911a"></script>
+<script src="js/visits.js?v=20260910l"></script>
+<script src="js/nav.js?v=20261010c"></script>
+</body>
+</html>

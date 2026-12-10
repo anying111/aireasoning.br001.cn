@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="赛事直播桌登记：选择日期与时段、填写桌号与备注，登记后由对手确认、主办方审核，参与直播桌可增加抽奖号。">
+<title>直播桌 · 炉石卡牌站</title>
+<link rel="stylesheet" href="css/style.css?v=20260911a">
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+<style>
+    .st-steps { counter-reset: s; margin: 0; padding: 0; list-style: none; }
+    .st-steps li { position: relative; padding-left: 30px; margin-bottom: 9px; font-size: 13.5px; line-height: 1.85; color: var(--text-muted); }
+    .st-steps li::before {
+        counter-increment: s; content: counter(s);
+        position: absolute; left: 0; top: 3px;
+        width: 20px; height: 20px; border-radius: 50%;
+        background: rgba(243, 205, 116, 0.16); border: 1px solid rgba(243, 205, 116, 0.45);
+        color: var(--gold); font-size: 12px; font-weight: 700;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .st-slots { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+    .st-slot { font-size: 13px; padding: 5px 12px; border-radius: 999px;
+        border: 1px solid rgba(243, 205, 116, 0.45); background: rgba(243, 205, 116, 0.1); color: var(--gold); }
+
+    /* 开播预告 */
+    .st-live { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        background: linear-gradient(135deg, rgba(155,108,248,0.20), rgba(243,205,116,0.10));
+        border: 1px solid rgba(243,205,116,0.45); border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; }
+    .st-live-when { color: var(--gold); font-weight: 800; font-size: 12.5px;
+        background: rgba(243,205,116,0.12); border: 1px solid rgba(243,205,116,0.45);
+        border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+    .st-live-name { font-weight: 800; font-size: 15px; }
+    .st-live-go { margin-left: auto; color: var(--gold); font-weight: 700; font-size: 13px; text-decoration: none; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div id="bg" aria-hidden="true"></div>
+
+<!-- ======== 导航 ======== -->
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="tournaments.html">赛事中心</a></li>
+        <li><a href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a href="hall.html">名人堂</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="sec-label">STREAM TABLE</p>
+            <h2 class="sec-title" id="st-title">直播桌登记</h2>
+            <div class="st-live">
+                <span class="st-live-when">今晚 21:00 开播</span>
+                <b class="st-live-name">长歌杯 · 四强赛</b>
+                <a class="st-live-go" href="tournaments.html">前往赛事中心 →</a>
+            </div>
+            <div id="st-box">
+                <div class="panel"><p class="tg-hint">正在加载…</p></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- ======== 页脚 ======== -->
+<footer id="footer">
+    <p>直播桌：晚上九点档固定时段直播，参与并完成比赛可获得额外抽奖号</p>
+    <p style="margin-top:6px">返回 <a href="index.html">首页</a> · <a href="tournaments.html">赛事中心</a> · <a href="tournament-admin.html">主办方后台</a></p>
+</footer>
+
+<script>
+/* ============================================================
+   直播桌（P0 骨架：先给规则说明与入口；登记 / 确认 / 审核接口在 P0-3 接入）
+   数据将来自 action=table_state&e=slug
+   ============================================================ */
+(function () {
+    'use strict';
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function q(sel) { return document.querySelector(sel); }
+
+    var box = q('#st-box');
+    if (!box) return;
+
+    var e = '';
+    var m = (location.search || '').match(/[?&]e=([^&]+)/);
+    if (m) e = decodeURIComponent(m[1]);
+    if (!e) { try { e = localStorage.getItem('hs_last_event') || ''; } catch (err) {} }
+
+    var back = e ? ('tournament.html?e=' + encodeURIComponent(e)) : 'tournaments.html';
+
+    if (!e) {
+        box.innerHTML = '<div class="panel">' +
+            '<div class="hs-unopen">还没选择赛事。<br>请先到 <b>赛事中心</b> 选择一场比赛，再回来登记直播桌。</div>' +
+            '<p style="margin-top:14px"><a class="admin-btn primary" href="tournaments.html">前往赛事中心</a></p>' +
+            '</div>';
+        return;
+    }
+
+    box.innerHTML = '<div class="panel">' +
+        '<div class="hs-unopen">' +
+            '<b>直播桌登记尚未开放</b><br>' +
+            '本赛事暂未开启直播桌，或功能正在上线中。开启后这里会出现登记表单与直播桌列表。' +
+        '</div>' +
+        '<h3 style="margin:20px 0 8px;font-size:15.5px">怎么登记直播桌</h3>' +
+        '<ol class="st-steps">' +
+            '<li>选择<b>日期</b>与<b>时段</b>（当前时段，可由主办方在后台调整）</li>' +
+            '<li>填写<b>桌号</b>、<b>参赛选手</b>与备注，提交登记</li>' +
+            '<li>系统通知你的<b>对手确认</b>；对手拒绝时，你可以更换对手后重新登记</li>' +
+            '<li>对手确认后交主办方<b>审核</b>，审核通过才生效</li>' +
+            '<li>审核通过后，参与者的<b>抽奖号 +1</b>（多天多桌可累加，具体倍数由主办方配置）</li>' +
+        '</ol>' +
+        '<p class="tg-hint" style="margin-top:14px">当前时段（后台可配置）：</p>' +
+        '<div class="st-slots"><span class="st-slot">21:00 - 21:40</span><span class="st-slot">21:50 - 22:30</span></div>' +
+        '<p class="tg-hint" style="margin-top:16px">' +
+            '<a class="admin-btn ghost" href="' + esc(back) + '">返回赛事详情</a></p>' +
+        '</div>';
+})();
+</script>
+<script src="js/main.js?v=20260911a"></script>
+<script src="js/visits.js?v=20260910l"></script>
+<script src="js/nav.js?v=20261010c"></script>
+</body>
+</html>

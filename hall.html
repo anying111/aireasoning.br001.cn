@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="BEER HOUSE · 名人堂 —— 啤酒屋战队荣耀殿堂：战队大神、直播、卡组攻略小程序与专属周边">
+<title>名人堂 · BEER HOUSE 荣耀殿堂</title>
+<link rel="stylesheet" href="css/style.css?v=20260911a">
+<link rel="stylesheet" href="css/tournament.css?v=20260910l">
+<link rel="stylesheet" href="css/hall.css?v=20260910k">
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div id="bg" aria-hidden="true"></div>
+
+<!-- ======== 导航 ======== -->
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="tournaments.html">赛事中心</a></li>
+        <li><a href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a class="active" href="hall.html">名人堂</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main class="hall-main" id="main">
+
+    <!-- ======== 1. 顶部标题区 ======== -->
+    <header class="hall-hero">
+        <h1 class="hall-title">🏆 名人堂</h1>
+        <p class="hall-sub">BEER HOUSE · 荣耀殿堂</p>
+        <div class="hall-divider"></div>
+        <div class="hall-hero-actions">
+            <button type="button" class="admin-btn" id="hall-apply-btn">✨ 申请入堂</button>
+            <button type="button" class="admin-btn ghost" id="hall-admin-btn" hidden>🛠 管理</button>
+        </div>
+    </header>
+
+    <!-- ======== 2. 大神展示区（数据驱动：api/hall.php + data/hall.json） ======== -->
+    <section class="hall-sec" aria-label="战队大神">
+        <div class="hall-grid" id="hall-masters">
+            <div class="hall-card"><p class="hall-bio">名人堂载入中…</p></div>
+        </div>
+    </section>
+
+    <!-- ======== 3. 小程序板块 ======== -->
+    <section class="hall-sec" aria-label="小程序">
+        <div class="hall-sec-head">
+            <h2 class="hall-sec-title"><span class="ico">📱</span>小程序</h2>
+            <div class="hall-sec-line"></div>
+        </div>
+        <div class="hall-block-card">
+            <!-- 小程序图标：卡组攻略助手 -->
+            <img loading="lazy" class="hall-icobox app-icon" src="images/hall/app-icon.png" alt="卡组攻略助手小程序图标" aria-hidden="true">
+            <div class="hall-meta">
+                <h3>卡组攻略助手<span class="sub-name">by 紫祺</span></h3>
+                <p>炉石耶路撒冷紫祺哥做的小程序，设计非常好：内置胜率图、登顶套牌、各大战队月榜人数、赛事信息等，炉石玩家必备神器。</p>
+            </div>
+            <span class="hall-tagline">🔍 微信小程序搜索可用</span>
+        </div>
+    </section>
+
+    <!-- ======== 4. 公众号板块（数据驱动） ======== -->
+    <section class="hall-sec" aria-label="公众号">
+        <div class="hall-sec-head">
+            <h2 class="hall-sec-title"><span class="ico">📢</span>公众号</h2>
+            <div class="hall-sec-line"></div>
+        </div>
+        <div id="hall-gzh"></div>
+    </section>
+
+    <!-- ======== 5. 周边板块 ======== -->
+    <section class="hall-sec" aria-label="周边">
+        <div class="hall-sec-head">
+            <h2 class="hall-sec-title"><span class="ico">👕</span>周边</h2>
+            <div class="hall-sec-line"></div>
+        </div>
+        <div class="hall-block-card stack">
+            <div class="hall-meta">
+                <h3>鸭皇服装厂<span class="sub-name">BEER HOUSE 周边</span></h3>
+                <p>想定制的小伙伴可以看过来哦，战队队服、直播周边，物美价廉。</p>
+            </div>
+            <div class="photo-row">
+                <figure class="photo-box">
+                    <img loading="lazy" src="images/hall/duck-shirt-1.jpg" alt="鸭皇服装样品图 1">
+                    <figcaption class="photo-cap">图片 1</figcaption>
+                </figure>
+                <figure class="photo-box">
+                    <img loading="lazy" src="images/hall/duck-shirt-2.jpg" alt="鸭皇服装样品图 2">
+                    <figcaption class="photo-cap">图片 2</figcaption>
+                </figure>
+            </div>
+            <span class="hall-tagline">📩 联系啤酒屋丨鸭皇获取定制通道</span>
+        </div>
+    </section>
+
+    <!-- ======== 页脚注 ======== -->
+    <p class="hall-footer-note">BEER HOUSE · 炉石卡牌站 名人堂 — 荣誉与热爱，啤酒与炉石都在这里。</p>
+
+</main>
+
+<!-- ======== 申请入堂弹窗 ======== -->
+<div class="tg-modal" id="apply-modal" hidden>
+    <div class="tg-modal-mask" data-close="apply-modal"></div>
+    <div class="tg-modal-panel">
+        <button type="button" class="tg-modal-x" data-close="apply-modal">✕</button>
+        <h3>✨ 申请加入名人堂</h3>
+        <p class="tg-modal-sub">提交后由管理员审核，通过后会展示在名人堂页面。请如实填写，杜绝虚假信息。</p>
+
+        <div class="tg-field">
+            <label>名称（名称 / 直播间名）<b>*</b></label>
+            <input class="tg-input" id="hp-name" maxlength="30" placeholder="例如：大神丨清风听雨">
+        </div>
+        <div class="tg-field">
+            <label>标签 <b>*</b></label>
+            <input class="tg-input" id="hp-tag" maxlength="40" placeholder="例如：⚔️ 清风渡月队长">
+        </div>
+        <div class="tg-field">
+            <label>宣言（一句话金句）</label>
+            <input class="tg-input" id="hp-sig" maxlength="60" placeholder="例如：欢迎大家来参加清风杯">
+        </div>
+        <div class="tg-field">
+            <label>简介</label>
+            <textarea class="tg-textarea" id="hp-bio" rows="3" maxlength="1000" placeholder="介绍一下自己（宣言与简介至少填写一项）"></textarea>
+        </div>
+        <div class="tg-field">
+            <label>直播 / 主页链接（选填）</label>
+            <input class="tg-input" id="hp-url" maxlength="300" placeholder="虎牙 / B站 / 抖音等链接">
+        </div>
+        <div class="tg-field">
+            <label>头像 / 图片（选填，jpg / png / webp，≤2MB）</label>
+            <input type="file" class="tg-input" id="hp-avatar" accept="image/*">
+            <input type="hidden" id="hp-avatar-data">
+        </div>
+
+        <div class="tg-modal-foot">
+            <button type="button" class="admin-btn ghost" data-close="apply-modal">取消</button>
+            <button type="button" class="admin-btn primary" id="hp-submit">提交申请</button>
+        </div>
+        <p class="tg-msg" id="hp-msg"></p>
+    </div>
+</div>
+
+<!-- ======== 管理面板弹窗（管理员可见） ======== -->
+<div class="tg-modal" id="admin-modal" hidden>
+    <div class="tg-modal-mask" data-close="admin-modal"></div>
+    <div class="tg-modal-panel tg-modal-wide">
+        <button type="button" class="tg-modal-x" data-close="admin-modal">✕</button>
+        <h3>🛠 名人堂管理</h3>
+        <div class="tg-tabs" id="admin-tabs">
+            <button type="button" class="tg-tab on" data-tab="apps">申请审核</button>
+            <button type="button" class="tg-tab" data-tab="masters">大神条目</button>
+            <button type="button" class="tg-tab" data-tab="gzh">公众号</button>
+        </div>
+        <div id="adm-apps"></div>
+        <div id="adm-masters" hidden></div>
+        <div id="adm-gzh" hidden></div>
+    </div>
+</div>
+
+<!-- ======== 轻提示 ======== -->
+<div class="tg-toast" id="toast" hidden></div>
+
+<script src="js/hall.js?v=20260910m"></script>
+<script src="js/main.js?v=20260911a"></script>
+<script src="js/visits.js?v=20260910l"></script>
+<script src="js/bgm.js?v=20260923"></script>
+<script src="js/nav.js?v=20261010c"></script>
+</body>
+</html>

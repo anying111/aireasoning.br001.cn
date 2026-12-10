@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="公示牌表整页展示 —— 卡组截图按原始比例完整呈现，支持点击放大与查看原图，PC / 手机都看得清楚">
+<title>公示牌表 · 炉石卡牌站</title>
+<link rel="stylesheet" href="css/style.css?v=20260911a">
+<link rel="stylesheet" href="css/tournament.css?v=20261010b">
+<link rel="stylesheet" href="css/deck.css?v=20261005b">
+<style>
+    /* ---------- 牌表页：顶部主视觉紧凑化，牌表整幅展示 ---------- */
+    body.pg-decks #event-hero {
+        min-height: 0;
+        padding: 24px 24px 2px;
+    }
+    body.pg-decks #event-hero .tg-kicker { margin-bottom: 4px; }
+    body.pg-decks #event-hero .tg-title { font-size: clamp(1.6rem, 5vw, 2.6rem); }
+    body.pg-decks #event-hero .tg-sub { margin-top: 6px; font-size: 0.9rem; }
+    body.pg-decks #event-hero .tg-hero-meta { margin-top: 12px; }
+    body.pg-decks #event-hero .tg-hero-meta .badge { padding: 3px 12px; font-size: 11.5px; }
+    body.pg-decks #event-hero .tg-actions { margin-top: 8px; }
+    body.pg-decks #decks-area { padding-top: 30px; }
+
+    .vs-jump {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin: 14px auto 0;
+        max-width: 1160px;
+        padding: 0 24px;
+    }
+    .vs-jump a {
+        display: inline-block;
+        color: var(--text);
+        font-size: 13px;
+        text-decoration: none;
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 999px;
+        padding: 7px 16px;
+        transition: all 0.2s;
+    }
+    .vs-jump a:hover {
+        border-color: var(--gold-dim);
+        color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(243, 205, 116, 0.1);
+    }
+
+    /* ---------- 牌表整页大图：容器加宽 + 格子放大（截图按统一比例完整呈现，不裁切） ---------- */
+    body.pg-decks #decks-area .container { max-width: 1600px; }
+    body.pg-decks .dk-grid {
+        grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+        gap: 16px;
+    }
+    body.pg-decks .dk-photo { width: 132px; height: 132px; }
+
+    @media (max-width: 640px) {
+        body.pg-decks #decks-area .container { padding: 0 14px; }
+        body.pg-decks .dk-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        body.pg-decks .dk-photo { width: 88px; height: 88px; }
+    }
+</style>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+</head>
+<body class="pg-decks">
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div id="bg" aria-hidden="true"></div>
+
+<!-- ======== 导航 ======== -->
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a class="active" href="tournaments.html">赛事中心</a></li>
+        <li><a href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a href="hall.html">名人堂</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main id="main">
+
+    <!-- ======== 赛事简况（紧凑） ======== -->
+    <section id="event-hero">
+        <div class="container">
+            <p class="tg-back">
+                <a href="tournaments.html">← 全部赛事</a>
+                &nbsp;·&nbsp; <a href="tournament.html" id="back-detail">赛事详情</a>
+            </p>
+            <p class="tg-kicker" id="ev-kicker">CHANGE · CUP</p>
+            <h1 class="tg-title" id="ev-name">赛事</h1>
+            <p class="tg-sub" id="ev-subtitle"></p>
+            <div class="tg-hero-meta" id="ev-meta"></div>
+            <div class="tg-actions" id="ev-actions"></div>
+        </div>
+    </section>
+
+    <!-- ======== 快速跳转 ======== -->
+    <div class="vs-jump">
+        <a href="#decks-area">📋 本页公示牌表</a>
+        <a data-event-href="battle" href="battle.html">🎯 我的对战大屏（只盯自己那场）</a>
+        <a data-event-href="tournament" href="tournament.html">🏠 赛事详情（报名 / 选手 / 上报）</a>
+        <a data-event-href="bracket" href="bracket.html">🗺 完整赛程对阵</a>
+    </div>
+
+    <!-- ======== 八强公示牌表（整页大图展示） ======== -->
+    <section class="section" id="decks-area">
+        <div class="container">
+            <p class="sec-label">DECKLISTS</p>
+            <h2 class="sec-title" id="decks-title">公示牌表</h2>
+            <div id="decks-box"></div>
+        </div>
+    </section>
+
+</main>
+
+<!-- ======== 页脚 ======== -->
+<footer id="footer">
+    <p>公示牌表页 · 截图按原始比例完整展示，点击截图可放大，点「查看原图」可看 1:1 原图。</p>
+    <p style="margin-top:6px"><a href="tournaments.html">赛事中心</a> · <a href="tournament.html" id="foot-detail">返回赛事详情</a> · <a data-event-href="battle" href="battle.html">对战大屏模式</a> · <a data-event-href="bracket" href="bracket.html">完整赛程对阵</a> · <a href="tournament-admin.html">主办方后台</a></p>
+</footer>
+
+<!-- ======== 八强交牌表弹窗（选手在本页也可查看 / 修改自己的交牌表） ======== -->
+<div class="tg-modal" id="deck-modal" hidden>
+    <div class="tg-modal-mask" data-close="deck-modal"></div>
+    <div class="tg-modal-panel">
+        <button type="button" class="tg-modal-x" data-close="deck-modal">✕</button>
+        <h3>📋 交牌表</h3>
+        <p class="tg-modal-sub">提交你的职业与卡组截图；双方都提交后即可互相查看，并禁用对方 1 个职业。</p>
+        <div id="deck-modal-box"></div>
+        <div class="tg-modal-foot">
+            <button type="button" class="admin-btn ghost" data-close="deck-modal">关闭</button>
+        </div>
+    </div>
+</div>
+
+<!-- ======== 轻提示 ======== -->
+<div class="tg-toast" id="toast" hidden></div>
+
+<script src="js/tournament.js?v=20261029d"></script>
+<script src="js/main.js?v=20260911a"></script>
+<script>
+    /* 「返回赛事详情 / 对战大屏 / 赛程对阵」等链接带上当前赛事标识 */
+    (function () {
+        var m = location.search.match(/[?&]e=([^&]+)/);
+        var q = m ? '?e=' + encodeURIComponent(decodeURIComponent(m[1])) : '';
+        ['back-detail', 'foot-detail'].forEach(function (id) {
+            var a = document.getElementById(id);
+            if (a) a.href = 'tournament.html' + q;
+        });
+        document.querySelectorAll('a[data-event-href]').forEach(function (a) {
+            a.href = a.getAttribute('data-event-href') + '.html' + q;
+        });
+    })();
+</script>
+<script src="js/visits.js?v=20260910l"></script>
+<script src="js/bgm.js?v=20260923"></script>
+<script src="js/nav.js?v=20261010c"></script>
+</body>
+</html>

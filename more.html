@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="更多功能：赛事中心、名人堂、卡牌评分、费用对比、世界冠军赛、账号合并、赛事手册与规则说明。">
+<title>更多 · 炉石卡牌站</title>
+<link rel="stylesheet" href="css/style.css?v=20260911a">
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?dc00d73bb551102d201035f6ba606e82";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+<style>
+    /* 更多：卡片网格（手机端单列卡片，桌面双列） */
+    .more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+    .more-item {
+        display: flex; align-items: flex-start; gap: 12px; text-decoration: none;
+        background: linear-gradient(150deg, rgba(64, 46, 138, 0.85), rgba(43, 30, 96, 0.9));
+        border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px;
+        padding: 14px 16px; transition: transform .14s ease, box-shadow .14s ease;
+    }
+    .more-item:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(9, 3, 32, 0.5); }
+    .more-ico { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+        font-size: 20px; background: rgba(243, 205, 116, 0.12); border: 1px solid rgba(243, 205, 116, 0.3); }
+    .more-txt { min-width: 0; }
+    .more-name { font-weight: 700; font-size: 15.5px; color: var(--text); }
+    .more-desc { margin-top: 5px; font-size: 12.5px; color: var(--text-muted); line-height: 1.75; }
+    .more-title { margin: 22px 0 12px; font-size: 16px; font-weight: 700; color: var(--gold); }
+    .more-title:first-child { margin-top: 0; }
+
+    /* 更多：开播预告 + 战队入口 */
+    .panel-live { display: flex; flex-direction: column; gap: 12px; }
+    .live-card { display: flex; flex-direction: column; gap: 7px;
+        background: linear-gradient(135deg, rgba(155,108,248,0.18), rgba(243,205,116,0.10));
+        border: 1px solid var(--gold-dim); border-radius: 16px; padding: 14px 16px; }
+    .live-when { align-self: flex-start; color: var(--gold); font-weight: 800; font-size: 12.5px;
+        background: rgba(243,205,116,0.12); border: 1px solid var(--gold-dim); border-radius: 999px; padding: 4px 12px; }
+    .live-name { font-weight: 800; font-size: 16px; }
+    .live-desc { color: var(--text-muted); font-size: 13px; line-height: 1.7; }
+    .live-go { color: var(--gold); font-weight: 700; font-size: 13px; text-decoration: none; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div id="bg" aria-hidden="true"></div>
+
+<!-- ======== 导航 ======== -->
+<nav id="nav">
+    <a class="nav-brand" href="index.html"><span class="mana">◆</span> 炉石<span class="gold">卡牌站</span></a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="打开菜单" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="tournaments.html">赛事中心</a></li>
+        <li><a href="my-events.html">我的报名</a></li>
+        <li><a href="cards.html">卡牌评分</a></li>
+        <li><a href="cost-compare.html">费用对比</a></li>
+        <li><a href="hall.html">名人堂</a></li>
+        <li><a href="feedback.html">网站建议</a></li>
+    </ul>
+</nav>
+
+<main id="main">
+    <section class="section">
+        <div class="container">
+            <p class="sec-label">MORE</p>
+            <h2 class="sec-title">更多功能</h2>
+
+            <div class="panel">
+                <div class="more-title">开播预告</div>
+                <div class="panel-live">
+                    <div class="live-card">
+                        <span class="live-when">今晚 21:00 开播</span>
+                        <div class="live-name">长歌杯 · 四强赛</div>
+                        <div class="live-desc">四强对阵开启直播，进入赛事即可查看赛程与直播桌登记。</div>
+                        <a class="live-go" href="tournaments.html">前往赛事中心 →</a>
+                    </div>
+                    <a class="card more-item" href="teams.html">
+                        <span class="more-ico" aria-hidden="true">🛡</span>
+                        <span class="more-txt"><span class="more-name">战队展示</span>
+                        <span class="more-desc">查看各战队登记成员及其选手资料卡</span></span>
+                    </a>
+                </div>
+
+                <div class="more-title">赛事</div>
+                <div class="more-grid" id="more-events"></div>
+
+                <div class="more-title">内容与工具</div>
+                <div class="more-grid" id="more-tools"></div>
+
+                <div class="more-title">账号</div>
+                <div class="more-grid" id="more-account"></div>
+
+                <p class="tg-hint" style="margin-top:18px">
+                    手机端底部导航固定为 5 项：首页 / 直播桌 / 战队 / 我的 / 更多。
+                    「战队」展示主办方登记的战队与成员选手卡；即将开播的赛事也会在上方「开播预告」里展示。
+                </p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- ======== 页脚 ======== -->
+<footer id="footer">
+    <p>炉石传说民间赛事平台 · 报名、对阵、比分上报、抽奖与赏金一站式</p>
+    <p style="margin-top:6px">返回 <a href="index.html">首页</a> · <a href="tournaments.html">赛事中心</a> · <a href="tournament-admin.html">主办方后台</a></p>
+</footer>
+
+<script>
+/* 更多：卡片由「最近访问的赛事」决定跳转目标（无赛事则回赛事中心） */
+(function () {
+    'use strict';
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    var e = '';
+    try { e = localStorage.getItem('hs_last_event') || ''; } catch (err) {}
+    var qs = e ? ('?e=' + encodeURIComponent(e)) : '';
+    var back = e ? ('tournament.html' + qs) : 'tournaments.html';
+    var backTxt = e ? '最近浏览的赛事' : '先选择一场赛事';
+
+    function item(ico, name, desc, href) {
+        return '<a class="card more-item" href="' + esc(href) + '">' +
+            '<span class="more-ico" aria-hidden="true">' + ico + '</span>' +
+            '<span class="more-txt"><span class="more-name">' + esc(name) + '</span>' +
+            '<span class="more-desc">' + esc(desc) + '</span></span></a>';
+    }
+
+    var M = {
+        'more-events': [
+            item('🏆', '赛事中心', '全部赛事列表：报名、赛程与结果', 'tournaments.html'),
+            item('📋', '赛事详情 · ' + backTxt, '公告、赛程、对阵、赏金与抽奖', back),
+            item('📺', '直播桌', '晚上九点档直播桌登记与对手确认（按赛事）', e ? ('stream.html' + qs) : 'tournaments.html'),
+            item('💰', '赏金', '奖池、赏金榜与提现登记（按赛事）', e ? ('bounty.html' + qs) : 'tournaments.html')
+        ],
+        'more-tools': [
+            item('💡', '网站建议', '提意见、报错反馈、许愿新功能（被采纳会公开回复感谢）', 'feedback.html'),
+            item('🎴', '卡牌评分', '随从评分排行与主流费用段对比', 'cards.html'),
+            item('📊', '费用对比', '各费用区间卡牌强度对比', 'cost-compare.html'),
+            item('🏛️', '名人堂', '历届大神收录与入堂申请', 'hall.html'),
+            item('🤝', '贡献者', '参与共创的开发者与社区伙伴', 'contributors.html'),
+            item('🌍', '世界冠军赛', '世界冠军赛完整对阵图与战况', 'world.html')
+        ],
+        'more-account': [
+            item('👤', '个人中心', '资料、密码、微信与小程序绑定', 'profile.html'),
+            item('🔗', '账号合并', '把两个账号合并为一个', 'merge.html')
+        ]
+    };
+    Object.keys(M).forEach(function (id) {
+        var box = document.getElementById(id);
+        if (box) box.innerHTML = M[id].join('');
+    });
+})();
+</script>
+<script src="js/main.js?v=20260911a"></script>
+<script src="js/visits.js?v=20260910l"></script>
+<script src="js/nav.js?v=20261210a"></script>
+</body>
+</html>

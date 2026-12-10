@@ -1,0 +1,196 @@
+/* ============================================================
+   八强交牌表 / 职业 Ban 样式（tournament.html、tournament-admin.html）
+   · 提交表单：每套一行，职业 / 截图两列对齐（开启必填时代码单独占一行）
+   · 已公示牌表：等宽栅格，截图统一尺寸 + 卡组代码（可一键复制）
+   · 对阵区顶部的「提交牌表」入口
+   ============================================================ */
+
+/* 对阵区顶部的交牌表入口 */
+.dk-entry {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.045);
+}
+.dk-entry-t { font-weight: 700; color: var(--text); font-size: 13.5px; }
+
+/* 赛事详情页的「公示牌表」跳转入口（整页大图展示在 decks.html） */
+.dk-jump {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 12px 0 4px;
+    padding: 14px 16px;
+    border: 1px solid rgba(243, 205, 116, 0.35);
+    border-radius: 12px;
+    background: rgba(243, 205, 116, 0.06);
+}
+.dk-jump-t { font-weight: 700; color: var(--gold); font-size: 14.5px; }
+.dk-jump .tg-hint { flex: 1 1 240px; min-width: 0; }
+.dk-jump .admin-btn { flex: 0 0 auto; text-decoration: none; }
+
+/* 提交表单：每套一行，等宽对齐 */
+.dk-form { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.dk-form-row {
+    display: grid;
+    grid-template-columns: 72px minmax(120px, 1fr) minmax(180px, 1.4fr);
+    gap: 12px;
+    align-items: start;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.12);
+}
+.dk-form-row:first-child { border-top: 0; padding-top: 0; }
+.dk-form-no { font-weight: 700; font-size: 13px; color: var(--gold); padding-top: 24px; }
+.dk-avatar-row { grid-template-columns: 72px 1fr; }
+.dk-shot-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* 缩略图统一尺寸（对齐的关键） */
+.dk-thumb {
+    width: 132px;
+    height: 74px;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.2);
+}
+.dk-thumb.sq { width: 74px; height: 74px; }
+.dk-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dk-noimg { font-size: 12px; color: var(--text-muted); }
+
+/* 已公示牌表：卡片 + 等宽栅格（整页大图展示在 decks.html，宽度由该页自行加宽） */
+.dk-sec-h { margin: 14px 0 8px; }
+.dk-cards { display: flex; flex-direction: column; gap: 12px; }
+.dk-card {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: rgba(255, 255, 255, 0.045);
+}
+.dk-card-head { font-weight: 700; margin-bottom: 8px; }
+.dk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.dk-cell { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: rgba(0, 0, 0, 0.18); }
+.dk-cell .dk-cls { padding: 7px 10px; font-size: 13px; font-weight: 700; border-bottom: 1px solid var(--line); }
+
+/* 卡组截图：完整展示不裁切（object-fit: contain），点击放大，底部可跳转原图 */
+.dk-shot {
+    aspect-ratio: 16 / 10;
+    background: rgba(0, 0, 0, 0.28);
+    cursor: zoom-in;
+    overflow: hidden;
+}
+.dk-shot img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.25s ease;
+}
+.dk-shot:hover img { transform: scale(1.03); }
+.dk-full {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    color: var(--gold);
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+}
+.dk-full:hover { background: rgba(243, 205, 116, 0.08); }
+.dk-cell .dk-noimg {
+    aspect-ratio: 16 / 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* 提交表单：展示信息（最佳成绩 / 比赛宣言）——只用于公示展示，与「选手卡」同一套口径 */
+.dk-text-row { grid-template-columns: 72px 1fr; }
+.dk-text-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 20px; }
+
+/* 卡组代码：提交表单里每套一行（横跨整行），公示卡里展示 + 一键复制 */
+.dk-code-field { grid-column: 1 / -1; }
+.deck-code {
+    font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    word-break: break-all;
+    resize: vertical;
+}
+.dk-code-box {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+.dk-code-box .dk-code {
+    flex: 1 1 180px;
+    min-width: 0;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid var(--line);
+    color: var(--text-muted);
+    font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    word-break: break-all;
+    -webkit-user-select: all;
+    user-select: all;
+}
+.dk-code-copy { flex: 0 0 auto; }
+
+/* 已公示牌表：卡头 = 风采照片（个人宣传图，更大且可点击放大） + 昵称 + 最佳成绩 + 比赛宣言 */
+.dk-card-top { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px; }
+.dk-photo {
+    flex: 0 0 auto; width: 116px; height: 116px; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--line); background: rgba(0, 0, 0, 0.2);
+    display: flex; align-items: center; justify-content: center;
+    cursor: zoom-in;
+}
+.dk-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dk-photo .dk-noimg { font-size: 11px; text-align: center; padding: 0 4px; }
+.dk-meta { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; }
+.dk-meta-name { font-weight: 700; font-size: 14.5px; }
+.dk-line { font-size: 13px; line-height: 1.7; }
+.dk-line .dk-k { color: var(--text-muted); }
+.dk-motto {
+    font-size: 13.5px; line-height: 1.8; color: var(--gold);
+    border-left: 3px solid rgba(243, 205, 116, 0.45); padding: 2px 0 2px 10px;
+}
+
+/* 职业 Ban 弹窗：候选按钮 = 职业名 + 副标题（「对手职业」）上下两行 */
+.tg-ban-grid .tg-cls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    line-height: 1.35;
+}
+.tg-ban-grid .tg-cls small { display: block; font-size: 11px; font-weight: 400; opacity: .65; }
+
+@media (max-width: 640px) {
+    .dk-form-row { grid-template-columns: 1fr; gap: 6px; }
+    .dk-form-no { padding-top: 0; }
+    .dk-avatar-row { grid-template-columns: 1fr; }
+    .dk-text-row { grid-template-columns: 1fr; }
+    .dk-text-fields { grid-template-columns: 1fr; padding-top: 0; }
+    #decks-area .container { padding: 0 14px; }
+    .dk-card { padding: 12px; }
+    .dk-photo { width: 88px; height: 88px; }
+    /* 手机端固定两列，格子更大更清晰 */
+    .dk-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+}
